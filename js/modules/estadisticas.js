@@ -11,6 +11,7 @@ import { ORIGINS, ORIGIN_SHORT } from '../lib/post.js';
 import { played, inRange, perMatch, playerTotals, teamSummary } from '../lib/seasonstats.js';
 import { bars, donut, line, CAT } from '../lib/charts.js';
 import { printButton, wirePrint, printHead, bar, chunk } from '../lib/print.js';
+import { plate, icon } from '../lib/icons.js';
 
 const VIEWS = [['jugadores', 'Jugadores'], ['excel', 'Por jornadas'], ['equipo', 'Equipo']];
 const COLS = [
@@ -56,8 +57,8 @@ export async function render(el, ctx) {
 
   el.innerHTML = `
     <div class="page-head">
-      <div><h1>📊 Estadísticas</h1><p>${esc(team.name)} · ${esc(S.season?.name || '')} · ${games.length} ${games.length === 1 ? 'partido jugado' : 'partidos jugados'}${filtered ? ' (filtrado)' : ''}</p></div>
-      <div class="actions no-print"><button class="btn" type="button" data-excel${totals.length ? '' : ' disabled'}>Excel</button>${printButton()}</div>
+      <div><h1>${plate('stats', { size: 'title' })}Estadísticas</h1><p>${esc(team.name)} · ${esc(S.season?.name || '')} · ${games.length} ${games.length === 1 ? 'partido jugado' : 'partidos jugados'}${filtered ? ' (filtrado)' : ''}</p></div>
+      <div class="actions no-print"><button class="btn" type="button" data-excel${totals.length ? '' : ' disabled'}>${icon('sheet')} Excel</button>${printButton()}</div>
     </div>
     <nav class="tabs page-tabs no-print" aria-label="Vistas">${VIEWS.map(([k, l]) => `<a class="tab" href="${link({ vista: k })}" aria-current="${k === view ? 'page' : 'false'}">${l}</a>`).join('')}</nav>
     <form class="stat-filters no-print" data-filters>
@@ -71,7 +72,7 @@ export async function render(el, ctx) {
     <div id="thread" class="no-print"></div>`;
   const body = el.querySelector('#statBody');
 
-  if (!games.length) body.innerHTML = `<div class="card empty"><div class="big">📊</div><h2>Todavía no hay partidos jugados${filtered ? ' en ese periodo' : ''}</h2><p>Las estadísticas salen de las actas y los informes de los <a href="#/partidos">partidos</a> y de la asistencia de las <a href="#/sesiones">sesiones</a>.</p></div>`;
+  if (!games.length) body.innerHTML = `<div class="card empty"><div class="big">${plate('stats', { size: 'lg' })}</div><h2>Todavía no hay partidos jugados${filtered ? ' en ese periodo' : ''}</h2><p>Las estadísticas salen de las actas y los informes de los <a href="#/partidos">partidos</a> y de la asistencia de las <a href="#/sesiones">sesiones</a>.</p></div>`;
   else if (view === 'jugadores') body.innerHTML = playersView();
   else if (view === 'excel') body.innerHTML = excelView();
   else body.innerHTML = teamView();

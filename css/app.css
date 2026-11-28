@@ -142,10 +142,6 @@ main:focus { outline: none; }
   transition: transform .12s ease, border-color .12s ease;
 }
 .module:hover { transform: translateY(-2px); border-color: var(--accent); }
-.module .ico {
-  width: 46px; height: 46px; flex: none; border-radius: 12px; display: grid; place-items: center; font-size: 1.4rem;
-  background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent-text);
-}
 .module strong { display: block; font-family: var(--font-title); font-size: 1.2rem; }
 .module span { color: var(--ink-2); font-size: .85rem; }
 .section-title { margin: 28px 0 12px; font-size: 1.1rem; color: var(--ink-2); text-transform: uppercase; letter-spacing: .08em; }
@@ -242,7 +238,6 @@ input[type=file] { padding: 8px; }
 .choices { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .choice { text-align: left; display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; text-decoration: none; transition: transform .12s ease, border-color .12s ease; }
 .choice:hover { transform: translateY(-2px); border-color: var(--accent); }
-.choice .ico { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 1.5rem; background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .choice strong { font-family: var(--font-title); font-size: 1.3rem; }
 .choice span:last-child { color: var(--ink-2); font-size: .9rem; }
 .narrow { max-width: 760px; }
@@ -332,8 +327,7 @@ fieldset[disabled] input, fieldset[disabled] select, fieldset[disabled] button {
 .sortable { list-style: none; margin: 0; padding: 0; }
 .sort-row { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .sort-row:last-child { border-bottom: 0; }
-.sort-row .ico { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 9px; background: color-mix(in srgb, var(--accent) 16%, transparent); }
-.sort-row.is-hidden .ico, .sort-row.is-hidden .label-input { opacity: .45; }
+.sort-row.is-hidden .label-input { opacity: .45; }
 .sort-row.dragging { opacity: .5; outline: 2px dashed var(--accent); }
 .grip { cursor: grab; color: var(--ink-2); user-select: none; letter-spacing: -2px; }
 .label-input { flex: 1; min-width: 0; }
@@ -389,7 +383,7 @@ fieldset[disabled] input, fieldset[disabled] select, fieldset[disabled] button {
   .topbar { position: sticky; }
   .sort-row { flex-wrap: wrap; }
   .sort-row .label-input { flex-basis: calc(100% - 90px); order: 2; }
-  .sort-row .ico { order: 1; }
+  .sort-row .ico-plate { order: 1; }
   .sort-row .grip { display: none; }
   .sort-row .small-check { order: 3; }
   .sort-row .arrows { order: 4; margin-left: auto; }
@@ -1597,3 +1591,57 @@ body.has-nav .update-bar { bottom: calc(84px + env(safe-area-inset-bottom)); }
 .sec-wrap + .sec-wrap, .sec-wrap + .ses-sec, .ses-sec + .sec-wrap { margin-top: 12px; }
 .sec-wrap > details > summary { padding-right: 56px; }
 .sec-cmt.over-summary { position: absolute; margin: 0; z-index: 2; }
+
+/* v0.25 · Iconos propios en blanco y negro (js/lib/icons.js) */
+.ico-svg { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; flex: none; overflow: visible; }
+.ico-plate {
+  --plate-size: 46px;
+  display: inline-grid; place-items: center; flex: none; width: var(--plate-size); height: var(--plate-size);
+  border-radius: 12px; background: var(--plate-bg); color: var(--plate-fg); border: 1px solid var(--plate-line);
+}
+.ico-plate .ico-svg { width: 54%; height: 54%; vertical-align: 0; }
+.ico-plate.sm { --plate-size: 34px; border-radius: 9px; }
+.ico-plate.lg { --plate-size: 76px; border-radius: 20px; }
+.ico-plate.title { --plate-size: 1.25em; border-radius: .28em; vertical-align: -.2em; margin-right: .4em; }
+.ico-plate.title .ico-svg { width: 62%; height: 62%; }
+/* «Claro»: fondo blanco y dibujo negro · «Oscuro»: fondo negro y dibujo blanco (21:1 de contraste en los dos) */
+:root, :root[data-icons="dark"] { --plate-bg: #000000; --plate-fg: #ffffff; --plate-line: #3d4752; }
+:root[data-icons="light"] { --plate-bg: #ffffff; --plate-fg: #000000; --plate-line: #c9d0d8; }
+.module .ico-plate, .choice .ico-plate, .sort-row .ico-plate { color: var(--plate-fg); }
+.choice .ico-plate { --plate-size: 48px; }
+.empty .big { font-size: 1rem; display: flex; justify-content: center; margin-bottom: 6px; }
+.sort-row.is-hidden .ico-plate { opacity: .45; }
+.nav-ico { display: inline-grid; place-items: center; }
+.nav-ico .ico-svg { width: 20px; height: 20px; vertical-align: 0; }
+.bn-item .nav-ico .ico-svg { width: 22px; height: 22px; }
+.more-item .nav-ico .ico-svg { width: 26px; height: 26px; }
+.nav-title .ico-svg { width: 1em; height: 1em; vertical-align: -.12em; }
+.icon-btn { display: inline-grid; place-items: center; }
+.icon-btn .ico-svg { width: 20px; height: 20px; vertical-align: 0; }
+.icon-btn.small .ico-svg { width: 16px; height: 16px; }
+.menu a, .menu button { display: flex; align-items: center; gap: 10px; }
+.menu .ico-svg { width: 18px; height: 18px; vertical-align: 0; color: var(--ink-2); }
+.menu button small { margin-left: auto; }
+.btn .ico-svg, .print-menu summary .ico-svg { width: 1.1em; height: 1.1em; margin-right: .15em; }
+.ev-btn span { font-size: 1.6rem; line-height: 1; }
+.ev-btn .ico-svg { width: 28px; height: 28px; vertical-align: 0; }
+.ev-ico { display: inline-grid; place-items: center; }
+.ev-ico .ico-svg { width: 20px; height: 20px; vertical-align: 0; }
+.sec-cmt .ico-svg { width: 15px; height: 15px; vertical-align: 0; }
+.lock .ico-svg { width: 1em; height: 1em; vertical-align: -.12em; }
+.save-status .ico-svg { width: 1em; height: 1em; vertical-align: -.14em; }
+/* Al imprimir o guardar en PDF: siempre dibujo negro sobre blanco */
+#printRoot .ico-svg { color: #000; }
+#printRoot .ico-plate { --plate-bg: #ffffff; --plate-fg: #000000; --plate-line: #000000; }
+@media print {
+  .ico-svg { color: #000 !important; }
+  .ico-plate { background: #fff !important; color: #000 !important; border-color: #000 !important; }
+}
+/* Muestras del selector «Estilo de iconos»: cada una con su variante, sea cual sea la elegida */
+.icon-style label { display: inline-flex; align-items: center; gap: 6px; }
+.icon-style .ico-plate[data-sample="light"] { --plate-bg: #ffffff; --plate-fg: #000000; --plate-line: #c9d0d8; }
+.icon-style .ico-plate[data-sample="dark"] { --plate-bg: #000000; --plate-fg: #ffffff; --plate-line: #3d4752; }
+.icon-style .ico-plate { --plate-size: 26px; border-radius: 7px; }
+:root[data-theme="light"] .icon-style .ico-plate[data-sample="auto"] { --plate-bg: #ffffff; --plate-fg: #000000; --plate-line: #c9d0d8; }
+:root:not([data-theme="light"]) .icon-style .ico-plate[data-sample="auto"] { --plate-bg: #000000; --plate-fg: #ffffff; --plate-line: #3d4752; }
+@media (max-width: 480px) { .icon-style { display: flex; } .icon-style label { flex: 1 1 0; justify-content: center; padding: 0 6px; font-size: .85rem; } }

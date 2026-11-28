@@ -8,6 +8,7 @@ import { autosaver } from '../store.js';
 import { mountThread } from '../lib/comments.js';
 import { exportSheet } from '../lib/xlsx.js';
 import { POSITIONS, FEET, STATUS, NEXT_STATUS, parseRoster, freeNumber } from '../lib/players.js';
+import { icon, plate } from '../lib/icons.js';
 
 const SORTS = [['dorsal', 'Dorsal'], ['nombre', 'Nombre'], ['posicion', 'Posición']];
 const POS_ORDER = Object.fromEntries(POSITIONS.map(([k], i) => [k, i]));
@@ -43,9 +44,9 @@ export async function render(el, ctx) {
 
   el.innerHTML = `
     <div class="page-head">
-      <div><h1>👥 Plantilla</h1><p>${esc(team.name)}${team.category ? ' · ' + esc(team.category) : ''} · ${esc(S.season?.name || '')}</p></div>
+      <div><h1>${plate('squad', { size: 'title' })}Plantilla</h1><p>${esc(team.name)}${team.category ? ' · ' + esc(team.category) : ''} · ${esc(S.season?.name || '')}</p></div>
       <div class="actions no-print">
-        <button class="btn" type="button" data-excel${players.length ? '' : ' disabled'}>Excel</button>
+        <button class="btn" type="button" data-excel${players.length ? '' : ' disabled'}>${icon('sheet')} Excel</button>
         ${canEdit ? '<a class="btn" href="#/config?tab=excel">Importar desde Excel</a>' : ''}
         ${printButton()}
       </div>
@@ -98,7 +99,7 @@ export async function render(el, ctx) {
         <input data-f="birth_year" type="number" min="1950" max="2100" value="${p.birth_year ?? ''}" placeholder="Año" aria-label="Año de nacimiento de ${esc(p.name)}" ${dis}>
         <button type="button" class="status-btn st-${esc(p.status)}" data-status aria-label="Estado de ${esc(p.name)}: ${label}${canEdit ? '. Toca para cambiarlo' : ''}" ${dis}>${esc(p.status)} <small>${label}</small></button>
         <label class="check pl-active"><input type="checkbox" data-f="active"${p.active ? ' checked' : ''} ${dis}><span>Activo</span></label>
-        <span class="pl-actions"><a class="btn small" href="#/jugador/${esc(p.id)}">Ficha</a>${canEdit ? `<button class="icon-btn small" type="button" data-del aria-label="Quitar a ${esc(p.name)}">✕</button>` : ''}</span>
+        <span class="pl-actions"><a class="btn small" href="#/jugador/${esc(p.id)}">Ficha</a>${canEdit ? `<button class="icon-btn small" type="button" data-del aria-label="Quitar a ${esc(p.name)}">${icon('close')}</button>` : ''}</span>
         <small class="pl-err" role="alert" hidden></small>
       </li>`;
   }
@@ -249,7 +250,7 @@ export async function render(el, ctx) {
           <thead><tr><th>Línea</th><th>Dorsal</th><th>Nombre</th><th>Pos.</th><th>Pie</th><th>Año</th><th>Revisión</th></tr></thead>
           <tbody>${rows.map((r) => `<tr class="${r.error ? 'bad' : r.warn.length ? 'warnrow' : ''}">
             <td>${r.line}</td><td>${r.number ?? '—'}</td><td>${esc(r.name || '—')}</td><td>${esc(r.position || '—')}</td><td>${esc(r.foot || '—')}</td><td>${r.birth_year ?? '—'}</td>
-            <td>${r.error ? `✕ ${esc(r.error)} (no se añade)` : r.warn.length ? `⚠ ${esc(r.warn.join('; '))}` : '✓'}</td></tr>`).join('')}</tbody>
+            <td>${r.error ? `✕ ${esc(r.error)} (no se añade)` : r.warn.length ? `${icon('alert')} ${esc(r.warn.join('; '))}` : '✓'}</td></tr>`).join('')}</tbody>
         </table></div>` : '';
     };
     ta.addEventListener('input', preview);

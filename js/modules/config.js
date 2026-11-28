@@ -1,6 +1,7 @@
 // Configuración del club. Cada apartado está en su archivo (config-*.js).
 import { esc, permNote } from '../ui.js';
 import { S, permission, canInvite, canManageFacilities } from '../session.js';
+import { plate } from '../lib/icons.js';
 
 const TABS = [
   ['identidad', 'Club', () => import('./config-identidad.js')],
@@ -24,7 +25,7 @@ export async function render(el, ctx) {
 
   el.innerHTML = `
     <div class="page-head">
-      <div><h1>⚙ Configuración</h1><p>${esc(S.club.name)}</p></div>
+      <div><h1>${plate('config', { size: 'title' })}Configuración</h1><p>${esc(S.club.name)}</p></div>
       <a class="btn" href="#/inicio">← Inicio</a>
     </div>
     ${note}

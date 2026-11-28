@@ -5,6 +5,7 @@ import { sb } from '../supabase.js';
 import { S, canScheduleTeam, canManageFacilities, patchTeam } from '../session.js';
 import { DAYS } from '../lib/dates.js';
 import { SHARES, mins, shareName, scheduleConflicts } from '../lib/calendar.js';
+import { icon } from '../lib/icons.js';
 
 export async function render(el, { teams, colorOf }) {
   const { data: facs, error } = await sb().from('facilities').select('*').eq('club_id', S.club.id).eq('active', true).order('sort').order('name');
@@ -26,7 +27,7 @@ export async function render(el, { teams, colorOf }) {
     el.innerHTML = `
       <p class="hint">Días y horas en los que entrena cada equipo. Con ellos, en la vista <a href="#/calendario?vista=semana">Semana</a> se crean de una vez las sesiones vacías de esa semana (con su campo reservado).
         ${facilities.length ? '' : canManageFacilities() ? ' Añade las instalaciones en <a href="#/config?tab=instalaciones">Configuración → Instalaciones</a> para reservar campo.' : ''}</p>
-      ${clashLines.length ? `<div class="note" role="status"><strong>⚠ Solapes en el horario base</strong><ul>${clashLines.join('')}</ul></div>` : ''}
+      ${clashLines.length ? `<div class="note" role="status"><strong>${icon('alert')} Solapes en el horario base</strong><ul>${clashLines.join('')}</ul></div>` : ''}
       <div class="sched-list">
       ${teams.map((t) => {
         const can = canScheduleTeam(t.id);
@@ -45,7 +46,7 @@ export async function render(el, { teams, colorOf }) {
               <input data-k="end" type="time" value="${esc(s.end)}" aria-label="Hasta" ${dis}>
               <select data-k="facility_id" aria-label="Instalación" ${dis}><option value="">Sin campo</option>${facilities.filter((f) => f.kind !== 'vestuario').map((f) => `<option value="${esc(f.id)}"${f.id === s.facility_id ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select>
               <select data-k="share" aria-label="Fracción" ${dis}>${SHARES.map(([k, l]) => `<option value="${k}"${+(s.share || 4) === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
-              ${can ? '<button class="icon-btn small" type="button" data-del aria-label="Quitar franja">✕</button>' : ''}
+              ${can ? '<button class="icon-btn small" type="button" data-del aria-label="Quitar franja">' + icon('close') + '</button>' : ''}
             </div>`).join('')}</div>` : '<p class="muted">Sin horario.</p>'}
           ${can ? `<div class="actions">
             <button class="btn small" type="button" data-add>+ Franja</button>

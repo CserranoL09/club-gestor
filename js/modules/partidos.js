@@ -7,6 +7,7 @@ import { fmt } from '../lib/dates.js';
 import { mountThread } from '../lib/comments.js';
 import { readJSON, importOne } from '../lib/backup.js';
 import { matchStatus, sides, score, parseFixtures } from '../lib/matches.js';
+import { icon, plate } from '../lib/icons.js';
 
 export async function render(el, ctx) {
   if (!S.team) { el.innerHTML = '<div class="card empty"><p>Elige un equipo en la cabecera.</p></div>'; return; }
@@ -29,7 +30,7 @@ export async function render(el, ctx) {
 
   el.innerHTML = `
     <div class="page-head">
-      <div><h1>📋 Partidos</h1><p>${esc(team.name)} · ${all.length} ${all.length === 1 ? 'partido' : 'partidos'}</p></div>
+      <div><h1>${plate('matches', { size: 'title' })}Partidos</h1><p>${esc(team.name)} · ${all.length} ${all.length === 1 ? 'partido' : 'partidos'}</p></div>
       ${canCreate ? `<div class="actions"><label class="btn">Importar partido<input type="file" accept=".json,application/json" data-import1 hidden></label><a class="btn" href="#/partidos?panel=pegar">Pegar calendario</a><button class="btn primary" type="button" data-new>+ Nuevo partido</button></div>` : ''}
     </div>
     ${canCreate ? '' : permNote(perm.ok ? { ok: false, reason: 'Los partidos los crea el entrenador principal; tú puedes preparar la convocatoria y el acta.' } : perm)}
@@ -51,11 +52,11 @@ export async function render(el, ctx) {
             <a class="btn small" href="#/partidos/${esc(m.id)}/prepartido">Prepartido</a>
             <a class="btn small" href="#/partidos/${esc(m.id)}/acta">Acta</a>
             <a class="btn small" href="#/partidos/${esc(m.id)}/postpartido">Informe</a>
-            ${canCreate ? '<button class="icon-btn small" type="button" data-del aria-label="Borrar el partido">✕</button>' : ''}
+            ${canCreate ? '<button class="icon-btn small" type="button" data-del aria-label="Borrar el partido">' + icon('close') + '</button>' : ''}
           </span>
         </li>`;
       }).join('')}</ul></section>`
-      : `<div class="card empty"><div class="big">📋</div><h2>${all.length ? 'Ningún partido con ese estado' : 'Todavía no hay partidos'}</h2>
+      : `<div class="card empty"><div class="big">${plate('matches', { size: 'lg' })}</div><h2>${all.length ? 'Ningún partido con ese estado' : 'Todavía no hay partidos'}</h2>
         <p>${canCreate ? 'Añádelos uno a uno o pega el calendario de la liga.' : ''}</p></div>`}
     <div id="thread" class="no-print"></div>`;
 

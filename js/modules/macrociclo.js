@@ -11,6 +11,7 @@ import { printButton, wirePrint, printHead } from '../lib/print.js';
 import { sheetMacrociclo } from '../lib/excelbook.js';
 import { exportBook } from '../lib/xlsx.js';
 import { MACRO_AREAS, PHASES, BUILTIN_TEMPLATES, areaName, defaultSpan, defaultPhases, macroWeeks, itemTotal, groupWeek, groupTotal } from '../lib/macro.js';
+import { icon, plate } from '../lib/icons.js';
 
 const brush = { phase: 'preparatorio', mark: 'x' };
 let endPaint = () => {};
@@ -51,7 +52,7 @@ export async function render(el, ctx) {
 
   el.innerHTML = `
     <div class="page-head">
-      <div><h1>📈 Macrociclos</h1><p>${esc(team.name)} · ${esc(season?.name || '')}</p></div>
+      <div><h1>${plate('macro', { size: 'title' })}Macrociclos</h1><p>${esc(team.name)} · ${esc(season?.name || '')}</p></div>
       <div class="actions"><a class="btn" href="#/planificacion">← Planificación</a>${canCreate ? '<button class="btn primary" type="button" data-new>+ Nuevo macrociclo</button>' : ''}</div>
     </div>
     ${note}
@@ -66,7 +67,7 @@ export async function render(el, ctx) {
         <p>${(m.groups || []).length} grupos · ${nItems} contenidos · <strong>${total}</strong> semanas marcadas</p>
         ${canEditMacro(team, m) ? '' : '<p class="hint">Solo lectura</p>'}
       </a>`;
-    }).join('')}</div>` : `<div class="card empty"><div class="big">📈</div><h2>Todavía no hay macrociclos</h2>
+    }).join('')}</div>` : `<div class="card empty"><div class="big">${plate('macro', { size: 'lg' })}</div><h2>Todavía no hay macrociclos</h2>
       <p>Cada equipo puede tener varios: porteros, condicional, general… ${canCreate ? 'Crea el primero a partir de una plantilla.' : ''}</p></div>`}
     <div id="thread"></div>`;
 
@@ -131,7 +132,7 @@ async function editor(el, ctx) {
   const client = sb();
   const { data: m, error } = await client.from('macrocycles').select('*').eq('id', ctx.params.id).maybeSingle();
   if (error) throw error;
-  if (!m) { el.innerHTML = '<div class="card empty"><div class="big">🔍</div><h2>Macrociclo no encontrado</h2><p><a href="#/macrociclo">Volver</a></p></div>'; return; }
+  if (!m) { el.innerHTML = '<div class="card empty"><div class="big">' + plate('notfound', { size: 'lg' }) + '</div><h2>Macrociclo no encontrado</h2><p><a href="#/macrociclo">Volver</a></p></div>'; return; }
   const team = S.teams.find((t) => t.id === m.team_id) || S.team;
   const canEdit = canEditMacro(team, m);
   const canDelete = canEditTeam(team.id);
@@ -168,7 +169,7 @@ async function editor(el, ctx) {
                   <input data-gname value="${esc(g.name)}" maxlength="40" aria-label="Nombre del grupo ${gi + 1}" ${dis}>
                   ${canEdit ? `<button class="icon-btn small" type="button" data-gmove="-1" aria-label="Subir el grupo"${gi ? '' : ' disabled'}>↑</button>
                     <button class="icon-btn small" type="button" data-iadd aria-label="Añadir contenido a ${esc(g.name)}">+</button>
-                    <button class="icon-btn small" type="button" data-gdel aria-label="Quitar el grupo ${esc(g.name)}">✕</button>` : ''}
+                    <button class="icon-btn small" type="button" data-gdel aria-label="Quitar el grupo ${esc(g.name)}">${icon('close')}</button>` : ''}
                 </div></th>
                 ${weeks.map((w) => { const n = groupWeek(g, w.i); return `<td class="sum${now(w.i)}">${n || ''}</td>`; }).join('')}
                 <td class="tot">${groupTotal(g, m.weeks)}</td>
@@ -178,7 +179,7 @@ async function editor(el, ctx) {
                 <th class="lbl" scope="row"><div class="lbl-in">
                   <input data-iname value="${esc(it.name)}" maxlength="60" aria-label="Contenido ${ii + 1} de ${esc(g.name)}" ${dis}>
                   ${canEdit ? `<button class="icon-btn small" type="button" data-imove="-1" aria-label="Subir"${ii ? '' : ' disabled'}>↑</button>
-                    <button class="icon-btn small" type="button" data-idel aria-label="Quitar ${esc(it.name)}">✕</button>` : ''}
+                    <button class="icon-btn small" type="button" data-idel aria-label="Quitar ${esc(it.name)}">${icon('close')}</button>` : ''}
                 </div></th>
                 ${weeks.map((w) => { const v = it.marks?.[w.i]; return `<td data-w="${w.i}" class="mark${now(w.i)}${v != null ? ' lv-' + v : ''}">${v != null ? LEVELS[v] : ''}</td>`; }).join('')}
                 <td class="tot" data-tot>${itemTotal(it, m.weeks)}</td>
@@ -223,9 +224,9 @@ async function editor(el, ctx) {
       : 'Solo ver y comentar.' });
     el.innerHTML = `
       <div class="page-head">
-        <div><p class="eyebrow">${esc(team.name)} · ${esc(areaName(m.area))}</p><h1>📈 ${esc(m.name)}</h1>
+        <div><p class="eyebrow">${esc(team.name)} · ${esc(areaName(m.area))}</p><h1>${plate('macro', { size: 'title' })}${esc(m.name)}</h1>
           <p>${fmt(weeks[0].monday)} – ${fmt(end)} · ${m.weeks} semanas</p></div>
-        <div class="actions no-print"><a class="btn" href="#/macrociclo">← Macrociclos</a>${nowWeek >= 0 ? '<button class="btn" type="button" data-today>Ir a hoy</button>' : ''}<button class="btn" type="button" data-xlsx>Excel</button>${printButton()}</div>
+        <div class="actions no-print"><a class="btn" href="#/macrociclo">← Macrociclos</a>${nowWeek >= 0 ? '<button class="btn" type="button" data-today>Ir a hoy</button>' : ''}<button class="btn" type="button" data-xlsx>${icon('sheet')} Excel</button>${printButton()}</div>
       </div>
       ${note}
       <div class="legend-inline">${PHASES.map((p) => `<span><i style="background:${p.color}"></i>${p.label}</span>`).join('')}<span><i class="lv-x"></i>✖ Trabajado</span><span><i class="lv-1"></i>Nivel 1</span><span><i class="lv-2"></i>Nivel 2</span><span><i class="lv-3"></i>Nivel 3</span></div>

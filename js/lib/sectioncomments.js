@@ -4,6 +4,7 @@
 import { sb } from '../supabase.js';
 import { S, canSupervise, isAdmin, isPersonalClub, teamsOfSeason } from '../session.js';
 import { mountThread } from './comments.js';
+import { icon } from './icons.js';
 
 /** Qué se comenta en cada ruta: entidad, id y prefijo del apartado. */
 export function targetOf(route, params) {
@@ -74,7 +75,7 @@ export async function decorateSections(main, route, params) {
       btn.dataset.sec = key;
       btn.title = n ? `${n.all} ${n.all === 1 ? 'comentario' : 'comentarios'} en «${title}»${n.open ? ` (${n.open} sin resolver)` : ''}` : `Comentar «${title}»`;
       btn.setAttribute('aria-label', btn.title);
-      btn.innerHTML = `💬${n ? `<span>${n.open || n.all}</span>` : '<span class="plus">+</span>'}`;
+      btn.innerHTML = `${icon('comments')}${n ? `<span>${n.open || n.all}</span>` : '<span class="plus">+</span>'}`;
       const summary = h.closest('summary');
       if (summary && summary.parentElement?.tagName === 'DETAILS') {
         // Un botón dentro de <summary> se anuncia mal con lector de pantalla y abre/cierra la sección:

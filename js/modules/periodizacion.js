@@ -12,6 +12,7 @@ import {
 import { printButton, wirePrint, printHead } from '../lib/print.js';
 import { sheetPeriodizacion } from '../lib/excelbook.js';
 import { exportBook } from '../lib/xlsx.js';
+import { icon, plate } from '../lib/icons.js';
 
 const brush = { key: 'temp', macro: '1', meso: '1', content: 'x' };
 let endPaint = () => {};
@@ -34,13 +35,13 @@ export async function render(el, ctx) {
 
   const head = `
     <div class="page-head">
-      <div><h1>🗓 Periodización</h1><p>${esc(team.name)} · temporada ${esc(season?.name || '')}</p></div>
+      <div><h1>${plate('planning', { size: 'title' })}Periodización</h1><p>${esc(team.name)} · temporada ${esc(season?.name || '')}</p></div>
       <div class="actions no-print"><a class="btn" href="#/planificacion">← Planificación</a></div>
     </div>`;
 
   if (!row) {
     el.innerHTML = `${head}${permNote(perm)}
-      <div class="card empty"><div class="big">🗓</div><h2>Todavía no hay periodización</h2>
+      <div class="card empty"><div class="big">${plate('planning', { size: 'lg' })}</div><h2>Todavía no hay periodización</h2>
         <p>Se crea con el calendario de la temporada ya calculado: pretemporada, temporada y vacaciones de Navidad y Semana Santa, dos macrociclos, cuatro mesociclos y microciclos numerados. Después la ajustas a tu equipo.</p>
         ${canEdit ? '<button class="btn primary" type="button" data-create>Crear periodización</button>' : ''}</div>`;
     el.querySelector('[data-create]')?.addEventListener('click', (ev) => busy(ev.currentTarget, async () => {
@@ -122,7 +123,7 @@ export async function render(el, ctx) {
               <th class="lbl" scope="row">
                 <input data-cname value="${esc(c.name)}" placeholder="Contenido ${ci + 1}" maxlength="60" aria-label="Nombre del contenido ${ci + 1}" ${canEdit ? '' : 'disabled'}>
                 <select data-carea aria-label="Área del contenido ${ci + 1}" ${canEdit ? '' : 'disabled'}><option value="">Área</option>${AREAS.map(([k, l]) => `<option value="${k}"${c.area === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
-                ${canEdit ? `<button class="icon-btn small" type="button" data-cdel aria-label="Quitar el contenido ${ci + 1}">✕</button>` : ''}
+                ${canEdit ? `<button class="icon-btn small" type="button" data-cdel aria-label="Quitar el contenido ${ci + 1}">${icon('close')}</button>` : ''}
               </th>
               ${weeks.map((w) => { const v = c.marks?.[w.i]; return `<td data-w="${w.i}" class="mark${w.i === nowWeek ? ' now' : ''}${v != null ? ' lv-' + v : ''}">${v != null ? LEVELS[v] : ''}</td>`; }).join('')}
             </tr>`).join('')}
@@ -181,7 +182,7 @@ export async function render(el, ctx) {
           <input type="color" data-lcolor value="${esc(l.color)}" aria-label="Color de ${esc(l.label)}" ${dis}>
           <input data-llabel value="${esc(l.label)}" maxlength="30" aria-label="Nombre del periodo" ${dis}>
           <label class="check"><input type="checkbox" data-lhol${l.holiday ? ' checked' : ''} ${dis}> Vacaciones</label>
-          ${canEdit && p.legend.length > 1 ? '<button class="icon-btn small" type="button" data-ldel aria-label="Quitar este periodo">✕</button>' : ''}
+          ${canEdit && p.legend.length > 1 ? '<button class="icon-btn small" type="button" data-ldel aria-label="Quitar este periodo">' + icon('close') + '</button>' : ''}
         </li>`).join('')}</ul>
         ${canEdit ? '<button class="btn small" type="button" data-ladd>+ Periodo</button>' : ''}
       </details>`;
@@ -226,7 +227,7 @@ export async function render(el, ctx) {
     el.innerHTML = `${head}${permNote(perm)}
       <div class="per-top no-print">
         <p>${mc ? `Hoy: <strong>${mc.number != null ? `microciclo ${mc.number}` : 'semana sin microciclo'}</strong>${mc.period ? ` · ${esc(mc.period)}` : ''}` : 'Hoy está fuera de la periodización.'}</p>
-        <div class="actions">${nowWeek >= 0 ? '<button class="btn" type="button" data-today>Ir a hoy</button>' : ''}<button class="btn" type="button" data-xlsx>Excel</button>${printButton()}</div>
+        <div class="actions">${nowWeek >= 0 ? '<button class="btn" type="button" data-today>Ir a hoy</button>' : ''}<button class="btn" type="button" data-xlsx>${icon('sheet')} Excel</button>${printButton()}</div>
       </div>
       <div class="legend-inline">${p.legend.map((l) => `<span><i style="background:${esc(l.color)}"></i>${esc(l.label)}${l.holiday && p.options.skip_holidays ? ' (sin microciclo)' : ''}</span>`).join('')}<span><i class="dot ses"></i>Sesión</span><span><i class="dot mat"></i>Partido</span></div>
       ${paletteHTML()}

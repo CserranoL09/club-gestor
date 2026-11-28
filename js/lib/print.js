@@ -3,14 +3,15 @@
 import { esc, toast } from '../ui.js';
 import { S } from '../session.js';
 import { fmt } from './dates.js';
+import { icon } from './icons.js';
 
 export const PDF_TIP = 'Para guardar en PDF: en Chrome, en «Destino» elige «Guardar como PDF»; en Safari, Archivo → Exportar como PDF (en iPhone o iPad, Compartir → Imprimir y luego Compartir en la vista previa).';
 
 /** Botón estándar. Si hay varias opciones, un menú desplegable con una por línea. */
 export function printButton(options = null, cls = 'btn') {
-  if (!options) return `<button class="${cls}" type="button" data-print title="${esc(PDF_TIP)}">🖨 Imprimir / Guardar PDF</button>`;
+  if (!options) return `<button class="${cls}" type="button" data-print title="${esc(PDF_TIP)}">${icon('print')} Imprimir / Guardar PDF</button>`;
   return `<details class="print-menu">
-    <summary class="${cls}" title="${esc(PDF_TIP)}">🖨 Imprimir / Guardar PDF</summary>
+    <summary class="${cls}" title="${esc(PDF_TIP)}">${icon('print')} Imprimir / Guardar PDF</summary>
     <div class="print-menu-list">${options.map(([k, l]) => `<button type="button" class="btn small" data-print="${esc(k)}">${esc(l)}</button>`).join('')}
       <p class="hint">${esc(PDF_TIP)}</p></div>
   </details>`;

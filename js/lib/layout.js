@@ -3,12 +3,12 @@
 import { MODULES } from '../modules/list.js';
 
 export const WIDGETS = [
-  { key: 'partido', icon: '📅', name: 'Próximo partido' },
-  { key: 'sesiones', icon: '⚽', name: 'Última y próxima sesión' },
-  { key: 'microciclo', icon: '🗓', name: 'Microciclo actual' },
-  { key: 'lesionados', icon: '🩹', name: 'Jugadores lesionados' },
-  { key: 'asistencia', icon: '✅', name: 'Asistencia (últimas 4 semanas)' },
-  { key: 'comentarios', icon: '💬', name: 'Comentarios pendientes' }
+  { key: 'partido', icon: 'calendar', name: 'Próximo partido' },
+  { key: 'sesiones', icon: 'ball', name: 'Última y próxima sesión' },
+  { key: 'microciclo', icon: 'planning', name: 'Microciclo actual' },
+  { key: 'lesionados', icon: 'injury', name: 'Jugadores lesionados' },
+  { key: 'asistencia', icon: 'ok', name: 'Asistencia (últimas 4 semanas)' },
+  { key: 'comentarios', icon: 'comments', name: 'Comentarios pendientes' }
 ];
 
 const MODULE_KEYS = MODULES.map((m) => m.key);

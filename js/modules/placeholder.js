@@ -3,6 +3,7 @@ import { esc, permNote } from '../ui.js';
 import { S, permission } from '../session.js';
 import { mountThread } from '../lib/comments.js';
 import { objectivesFor, AREAS } from '../lib/methodology.js';
+import { icon, plate } from '../lib/icons.js';
 
 export async function render(el, ctx) {
   const m = ctx.module || { icon: ctx.route?.icon, desc: ctx.route?.desc };
@@ -13,14 +14,14 @@ export async function render(el, ctx) {
   el.innerHTML = `
     <div class="page-head">
       <div>
-        <h1>${esc(m.icon || '')} ${esc(title)}</h1>
+        <h1>${m.icon ? plate(m.icon, { size: 'title' }) : ''}${esc(title)}</h1>
         <p>${esc(m.desc || '')}</p>
       </div>
       <a class="btn" href="#/inicio">← Inicio</a>
     </div>
     ${permNote(perm)}
     <div class="card empty">
-      <div class="big">🚧</div>
+      <div class="big">${plate('soon', { size: 'lg' })}</div>
       <h2>En construcción</h2>
       <p>
         ${m.sheet ? `Este módulo reproducirá la hoja <strong>${esc(m.sheet)}</strong> del Excel. ` : ''}
@@ -36,7 +37,7 @@ export async function render(el, ctx) {
     if (o && box) {
       box.innerHTML = `
         <section class="card club-objectives">
-          <div class="section-head"><h2>🎯 Objetivos del club para ${esc(o.category)}</h2><a class="btn small" href="#/metodologia?tab=objetivos&cat=${encodeURIComponent(o.category)}">Ver metodología</a></div>
+          <div class="section-head"><h2>${icon('target')} Objetivos del club para ${esc(o.category)}</h2><a class="btn small" href="#/metodologia?tab=objetivos&cat=${encodeURIComponent(o.category)}">Ver metodología</a></div>
           <div class="obj-grid read">${AREAS.map((a) => `<div><h3>${a.name}</h3>${(o.objectives?.[a.key] || []).length ? `<ul>${o.objectives[a.key].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted">—</p>'}</div>`).join('')}</div>
         </section>`;
     }

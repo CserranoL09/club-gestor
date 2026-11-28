@@ -12,6 +12,7 @@ import { printButton, wirePrint, printHead, kv, bar, txt } from '../lib/print.js
 import { sheetPartido } from '../lib/excelbook.js';
 import { exportBook } from '../lib/xlsx.js';
 import { EVENT_TYPES, ORIGINS, DEFAULT_COUNTERS, STAT_FIELDS, sortEvents, scoreOf, computeStats, onField, clockMinute } from '../lib/acta.js';
+import { icon, plate } from '../lib/icons.js';
 
 const CLOCK_KEY = (id) => `clubgestor:clock:${id}`;
 const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
@@ -23,7 +24,7 @@ export async function render(el, ctx) {
   const client = sb();
   const { data: m, error } = await client.from('matches').select('*').eq('id', ctx.params.id).maybeSingle();
   if (error) throw error;
-  if (!m) { el.innerHTML = '<div class="card empty"><div class="big">🔍</div><h2>Partido no encontrado</h2><p><a href="#/partidos">Volver a los partidos</a></p></div>'; return; }
+  if (!m) { el.innerHTML = '<div class="card empty"><div class="big">' + plate('notfound', { size: 'lg' }) + '</div><h2>Partido no encontrado</h2><p><a href="#/partidos">Volver a los partidos</a></p></div>'; return; }
   const team = S.teams.find((t) => t.id === m.team_id) || S.team;
   const canEdit = canMatchTeam(team.id);
   const dis = canEdit ? '' : 'disabled';
@@ -94,10 +95,10 @@ export async function render(el, ctx) {
         : e.type === 'goal_against' ? 'Rival' : esc(name(e.player_id));
       return `<li class="${t.cls}" data-e="${esc(e.id)}">
         <span class="ev-min">${e.minute != null ? e.minute + '′' : '—'}</span>
-        <span class="ev-ico" aria-hidden="true">${t.icon}</span>
+        <span class="ev-ico">${icon(t.icon)}</span>
         <span class="ev-txt"><strong>${t.label}</strong> · ${who}${e.type === 'goal' && e.assist_id ? ` <small>(asist. ${esc(name(e.assist_id))})</small>` : ''}
           ${e.origin ? `<span class="pill">${esc(e.origin)}</span>` : ''}${e.note ? `<br><small class="muted">${esc(e.note)}</small>` : ''}</span>
-        ${canEdit ? `<span class="ev-acts"><button class="icon-btn small" type="button" data-edit aria-label="Editar el evento">✎</button><button class="icon-btn small" type="button" data-rm aria-label="Borrar el evento">✕</button></span>` : ''}
+        ${canEdit ? `<span class="ev-acts"><button class="icon-btn small" type="button" data-edit aria-label="Editar el evento">${icon('edit')}</button><button class="icon-btn small" type="button" data-rm aria-label="Borrar el evento">${icon('close')}</button></span>` : ''}
       </li>`; }).join('')}</ul>` : '<p class="muted">Sin eventos todavía.</p>';
   }
 
@@ -146,7 +147,7 @@ export async function render(el, ctx) {
         <div>${bar('Eventos', `${m.events.length}`)}
           <table class="pr-t"><thead><tr><th>Min</th><th>Evento</th><th>Jugador</th><th>Origen</th></tr></thead><tbody>${sortEvents(m.events).map((e) => { const t = EVENT_TYPES[e.type];
             const who = e.type === 'sub' ? `${esc(name(e.player_id))} <span class="pr-muted">por</span> ${esc(name(e.player_out_id))}` : e.type === 'goal_against' ? 'Rival' : esc(name(e.player_id));
-            return `<tr><td class="n">${e.minute ?? '—'}′</td><td>${t.icon} ${t.label}</td><td>${who}${e.type === 'goal' && e.assist_id ? `<br><small class="pr-muted">asist. ${esc(name(e.assist_id))}</small>` : ''}${e.note ? `<br><small class="pr-muted">${esc(e.note)}</small>` : ''}</td><td>${esc(e.origin || '')}</td></tr>`; }).join('') || '<tr><td colspan="4" class="pr-empty">Sin eventos.</td></tr>'}</tbody></table></div>
+            return `<tr><td class="n">${e.minute ?? '—'}′</td><td>${icon(t.icon)} ${t.label}</td><td>${who}${e.type === 'goal' && e.assist_id ? `<br><small class="pr-muted">asist. ${esc(name(e.assist_id))}</small>` : ''}${e.note ? `<br><small class="pr-muted">${esc(e.note)}</small>` : ''}</td><td>${esc(e.origin || '')}</td></tr>`; }).join('') || '<tr><td colspan="4" class="pr-empty">Sin eventos.</td></tr>'}</tbody></table></div>
         <div>${bar('Convocados')}
           <table class="pr-t"><thead><tr><th>Nº</th><th>Jugador</th>${STAT_FIELDS.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead>
             <tbody>${squad.map((s) => { const p = byId.get(s.player_id); const st = stats[s.player_id] || {}; for (const [k] of STAT_FIELDS) tot[k] += st[k] || 0;
@@ -166,7 +167,7 @@ export async function render(el, ctx) {
       <div class="page-head acta-head">
         <div><p class="eyebrow">${m.matchday != null ? `Jornada ${m.matchday} · ` : ''}${m.date ? esc(fmt(new Date(m.date + 'T00:00:00'))) : 'Sin fecha'}</p>
           <h1 class="match-title"><span class="${m.is_home ? 'us' : ''}">${esc(home)}</span> <span class="vs">vs</span> <span class="${m.is_home ? '' : 'us'}">${esc(away)}</span></h1></div>
-        <div class="actions no-print"><a class="btn" href="#/partidos">← Partidos</a><button class="btn" type="button" data-xlsx>Excel</button>${printButton()}</div>
+        <div class="actions no-print"><a class="btn" href="#/partidos">← Partidos</a><button class="btn" type="button" data-xlsx>${icon('sheet')} Excel</button>${printButton()}</div>
       </div>
       <nav class="tabs page-tabs no-print" aria-label="Partido">
         <a class="tab" href="#/partidos/${esc(m.id)}/prepartido">Prepartido</a>
@@ -175,7 +176,7 @@ export async function render(el, ctx) {
       </nav>
       ${canEdit ? '' : permNote({ ok: false, reason: `Solo ver y comentar: el acta la lleva el cuerpo técnico de ${team.name}.` })}
       <section class="scoreboard" aria-live="polite">${scoreHTML()}<div data-clockbox>${clockHTML()}</div></section>
-      ${canEdit ? `<div class="ev-buttons no-print">${Object.entries(EVENT_TYPES).map(([k, t]) => `<button type="button" class="ev-btn ${t.cls}" data-add="${k}"><span aria-hidden="true">${t.icon}</span>${t.label}</button>`).join('')}</div>` : ''}
+      ${canEdit ? `<div class="ev-buttons no-print">${Object.entries(EVENT_TYPES).map(([k, t]) => `<button type="button" class="ev-btn ${t.cls}" data-add="${k}"><span>${icon(t.icon)}</span>${t.label}</button>`).join('')}</div>` : ''}
       <div class="acta-grid">
         <section class="card"><div class="section-head"><h2>Eventos</h2>${canEdit && m.events.length ? '<button class="btn small" type="button" data-undo>Deshacer el último</button>' : ''}</div><div data-events>${eventsHTML()}</div></section>
         <section class="card"><h2>Convocados</h2><div data-table>${tableHTML()}</div></section>
@@ -214,7 +215,7 @@ export async function render(el, ctx) {
     if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'evDlg'; dlg.className = 'ev-dlg'; document.body.appendChild(dlg); }
     dlg.innerHTML = `
       <form method="dialog">
-        <h2><span aria-hidden="true">${t.icon}</span> ${t.label}${existing ? ' (editar)' : ''}</h2>
+        <h2>${icon(t.icon)} ${t.label}${existing ? ' (editar)' : ''}</h2>
         <div class="row"><div><label for="ev_min">Minuto</label><input id="ev_min" name="minute" type="number" min="0" max="${total + 30}" value="${e.minute ?? ''}" inputmode="numeric"></div></div>
         ${e.type === 'sub' ? `<h3>Sale</h3>${pick(inField.length ? inField : all, e.player_out_id, 'out')}<h3>Entra</h3>${pick(playerIds, e.player_id, 'pid')}`
           : e.type === 'goal_against' ? '' : `<h3>Jugador</h3>${pick(e.type === 'goal' ? (inField.length ? inField : all) : all, e.player_id, 'pid')}`}

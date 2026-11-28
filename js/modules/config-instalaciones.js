@@ -5,6 +5,7 @@ import { sb } from '../supabase.js';
 import { S } from '../session.js';
 import { autosaver } from '../store.js';
 import { FACILITY_KINDS } from '../lib/calendar.js';
+import { icon } from '../lib/icons.js';
 
 const EXAMPLE = [
   { name: 'Campo 1', kind: 'campo', divisible: true },
@@ -24,7 +25,7 @@ export async function render(el, { canEdit }) {
   el.innerHTML = `
     <section class="card">
       <div class="section-head">
-        <div><h2>🏟 Instalaciones</h2>
+        <div><h2>${icon('club')} Instalaciones</h2>
           <p class="hint">Los campos divisibles se reservan completos, por mitades o por cuartos. El calendario avisa cuando dos reservas no caben a la vez.</p></div>
       </div>
       ${list.length ? `<ul class="fac-list">${list.map((f, i) => `
@@ -34,7 +35,7 @@ export async function render(el, { canEdit }) {
           <label class="check"><input type="checkbox" data-f="divisible"${f.divisible ? ' checked' : ''}${f.kind !== 'campo' ? ' disabled' : ''} ${dis}> Por mitades y cuartos</label>
           <label class="check"><input type="checkbox" data-f="active"${f.active ? ' checked' : ''} ${dis}> En uso</label>
           <input data-f="notes" value="${esc(f.notes)}" maxlength="200" placeholder="Notas (superficie, luz, horario…)" aria-label="Notas de ${esc(f.name)}" ${dis}>
-          ${canEdit ? `<span class="arrows"><button class="icon-btn small" type="button" data-move="-1" aria-label="Subir"${i ? '' : ' disabled'}>↑</button><button class="icon-btn small" type="button" data-del aria-label="Borrar ${esc(f.name)}">✕</button></span>` : ''}
+          ${canEdit ? `<span class="arrows"><button class="icon-btn small" type="button" data-move="-1" aria-label="Subir"${i ? '' : ' disabled'}>↑</button><button class="icon-btn small" type="button" data-del aria-label="Borrar ${esc(f.name)}">${icon('close')}</button></span>` : ''}
         </li>`).join('')}</ul>`
         : `<p class="muted">Todavía no hay instalaciones.</p>${canEdit ? '<button class="btn" type="button" data-example>Añadir 2 campos y 2 vestuarios de ejemplo</button>' : ''}`}
       ${canEdit ? `

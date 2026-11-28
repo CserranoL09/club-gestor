@@ -13,6 +13,7 @@ import { sheetPostpartido } from '../lib/excelbook.js';
 import { shareOne, downloadJSON } from '../lib/backup.js';
 import { exportBook } from '../lib/xlsx.js';
 import { COLLECTIVE, INDIVIDUAL, ORIGINS, ORIGIN_SHORT, playerRows } from '../lib/post.js';
+import { icon, plate } from '../lib/icons.js';
 
 const open = new Set(['jugadores', 'colectiva']);
 
@@ -20,7 +21,7 @@ export async function render(el, ctx) {
   const client = sb();
   const { data: m, error } = await client.from('matches').select('*').eq('id', ctx.params.id).maybeSingle();
   if (error) throw error;
-  if (!m) { el.innerHTML = '<div class="card empty"><div class="big">🔍</div><h2>Partido no encontrado</h2><p><a href="#/partidos">Volver a los partidos</a></p></div>'; return; }
+  if (!m) { el.innerHTML = '<div class="card empty"><div class="big">' + plate('notfound', { size: 'lg' }) + '</div><h2>Partido no encontrado</h2><p><a href="#/partidos">Volver a los partidos</a></p></div>'; return; }
   const team = S.teams.find((t) => t.id === m.team_id) || S.team;
   const canEdit = canMatchTeam(team.id);
   const dis = canEdit ? '' : 'disabled';
@@ -106,7 +107,7 @@ export async function render(el, ctx) {
           <select data-sk="foot" aria-label="Pie" ${dis}><option value="">Pie</option>${FEET.map(([k, l]) => `<option value="${k}"${s.foot === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
           <span class="scout-lv"><small>Nivel</small>${levelBtns(s.level, 'data-slevel')}</span>
           <textarea data-sk="notes" rows="2" maxlength="1000" placeholder="Observaciones" aria-label="Observaciones" ${dis}>${esc(s.notes || '')}</textarea>
-          ${canEdit ? '<button class="icon-btn small" type="button" data-sdel aria-label="Quitar">✕</button>' : ''}
+          ${canEdit ? '<button class="icon-btn small" type="button" data-sdel aria-label="Quitar">' + icon('close') + '</button>' : ''}
         </div>`).join('')}</div>` : '<p class="muted">Ningún jugador rival anotado.</p>'}
       ${canEdit ? '<button class="btn small mt" type="button" data-sadd>+ Jugador rival</button>' : ''}`;
   }
@@ -158,7 +159,7 @@ export async function render(el, ctx) {
         <div><p class="eyebrow">Informe postpartido · ${esc(team.name)}${team.category ? ' · ' + esc(team.category) : ''}</p>
           <h1 class="match-title"><span class="${m.is_home ? 'us' : ''}">${esc(home)}</span> <span class="vs">${esc(score(m)) || 'vs'}</span> <span class="${m.is_home ? '' : 'us'}">${esc(away)}</span></h1>
           <p>${m.matchday != null ? `Jornada ${m.matchday} · ` : ''}${m.date ? esc(fmt(new Date(m.date + 'T00:00:00'))) : 'Sin fecha'} · Duración ${total} min</p></div>
-        <div class="actions no-print"><a class="btn" href="#/partidos">← Partidos</a><button class="btn" type="button" data-share title="Descargar en JSON para pasarlo a otro club">Compartir</button><button class="btn" type="button" data-xlsx>Excel</button>${printButton()}</div>
+        <div class="actions no-print"><a class="btn" href="#/partidos">← Partidos</a><button class="btn" type="button" data-share title="Descargar en JSON para pasarlo a otro club">${icon('share')} Compartir</button><button class="btn" type="button" data-xlsx>${icon('sheet')} Excel</button>${printButton()}</div>
       </div>
       <nav class="tabs page-tabs no-print" aria-label="Partido">
         <a class="tab" href="#/partidos/${esc(m.id)}/prepartido">Prepartido</a>

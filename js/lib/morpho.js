@@ -1,5 +1,6 @@
 // Morfociclo (hoja MORFOCICLO): semana tipo de lunes a domingo.
 import { DAYS } from './methodology.js';
+import { icon } from './icons.js';
 
 export { DAYS };
 /** Índice 0 (lunes) … 6 (domingo) de una fecha 'aaaa-mm-dd'. */
@@ -36,6 +37,6 @@ export function dayGuide(m, dateStr) {
 
 export function guideHTML(g, esc) {
   if (!g) return '';
-  return `<div class="mf-guide"><p class="mf-guide-h">🧭 Guía del morfociclo · <strong>${esc(g.day)}</strong> (${esc(g.rel)})${g.intensity ? ` · <span class="int-pill int-${g.intensity}">Intensidad ${INTENSITY[g.intensity].toLowerCase()}</span>` : ''}</p>
+  return `<div class="mf-guide"><p class="mf-guide-h">${icon('guide')} Guía del morfociclo · <strong>${esc(g.day)}</strong> (${esc(g.rel)})${g.intensity ? ` · <span class="int-pill int-${g.intensity}">Intensidad ${INTENSITY[g.intensity].toLowerCase()}</span>` : ''}</p>
     ${g.rows.length ? `<dl>${g.rows.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>` : '<p class="muted">El morfociclo no tiene nada para este día.</p>'}</div>`;
 }

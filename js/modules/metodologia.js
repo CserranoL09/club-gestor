@@ -3,6 +3,7 @@
 import { esc } from '../ui.js';
 import { S } from '../session.js';
 import { canEditMethodology } from '../lib/methodology.js';
+import { icon, plate } from '../lib/icons.js';
 
 const TABS = [
   ['modelo', 'Modelo de juego', () => import('./metodologia-modelo.js')],
@@ -16,9 +17,9 @@ export async function render(el, ctx) {
   const canEdit = canEditMethodology();
   el.innerHTML = `
     <div class="page-head">
-      <div><h1>📘 Metodología del club</h1><p>${esc(S.club.name)} · ${canEdit ? 'la Dirección y la Coordinación la mantienen; todo el club la consulta' : 'la forma de jugar y entrenar del club'}.</p></div>
+      <div><h1>${plate('method', { size: 'title' })}Metodología del club</h1><p>${esc(S.club.name)} · ${canEdit ? 'la Dirección y la Coordinación la mantienen; todo el club la consulta' : 'la forma de jugar y entrenar del club'}.</p></div>
     </div>
-    ${canEdit ? '' : '<p class="note" role="note">📖 Puedes consultarla y proponer tareas. La editan la Dirección y la Coordinación.</p>'}
+    ${canEdit ? '' : `<p class="note" role="note">${icon('read')} Puedes consultarla y proponer tareas. La editan la Dirección y la Coordinación.</p>`}
     <nav class="tabs page-tabs" aria-label="Apartados de la metodología">
       ${TABS.map(([k, label]) => `<a class="tab" href="#/metodologia?tab=${k}" aria-current="${k === tab[0] ? 'page' : 'false'}">${label}</a>`).join('')}
     </nav>

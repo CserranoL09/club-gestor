@@ -2,6 +2,7 @@
 // Todas las escrituras de formularios pasan por autosaver().
 import { sb } from './supabase.js';
 import { ask, toast, errMsg } from './ui.js';
+import { icon } from './lib/icons.js';
 
 const CTX_KEY = 'clubgestor:ctx';
 const QUEUE_PREFIX = 'clubgestor:queue:';   // una cola por usuario (ordenadores compartidos)
@@ -31,8 +32,8 @@ export function saveStatus(state) {
   const el = document.getElementById('saveStatus');
   if (!el) return;
   clearTimeout(hideTimer);
-  const text = { saving: 'Guardando…', saved: '✓ Guardado', offline: '⚠ Sin conexión: se guardará al volver', error: '⚠ No se ha guardado' }[state] || '';
-  el.textContent = text;
+  const text = { saving: 'Guardando…', saved: icon('check') + ' Guardado', offline: icon('alert') + ' Sin conexión: se guardará al volver', error: icon('alert') + ' No se ha guardado' }[state] || '';
+  el.innerHTML = text;
   el.className = 'save-status ' + (state || '');
   el.hidden = !text;
   if (state === 'saved') hideTimer = setTimeout(() => { el.hidden = true; }, 2500);

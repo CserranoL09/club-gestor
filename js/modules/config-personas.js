@@ -7,6 +7,7 @@ import {
   isAdmin, isCoordinator, teamsOfSeason
 } from '../session.js';
 import { fmt } from '../lib/dates.js';
+import { icon } from '../lib/icons.js';
 
 const STAFF_ROLES = ['entrenador', 'ayudante', 'preparador', 'porteros'];
 
@@ -144,7 +145,7 @@ export async function render(el, _opts, prefillTeam) {
               <div><strong>${esc(ROLE_LABEL[i.role])}</strong>${i.specialty ? ' · ' + esc(i.specialty) : ''}${i.email ? ' · ' + esc(i.email) : ''}<br>
                 <small class="muted">${i.role === 'admin' || !i.team_ids?.length ? 'Todos los equipos' : esc(i.team_ids.map(teamName).join(', '))} · caduca el ${esc(fmt(i.expires_at))}</small></div>
               <div class="actions">
-                <button class="btn small" type="button" data-copy>Copiar enlace</button>
+                <button class="btn small" type="button" data-copy>${icon('copy')} Copiar enlace</button>
                 <button class="btn small danger" type="button" data-revoke>Anular</button>
               </div>
             </li>`).join('')}
@@ -205,7 +206,7 @@ export async function render(el, _opts, prefillTeam) {
     el.querySelector('#invResult').innerHTML = `
       <div class="success">
         <strong>Invitación creada.</strong>
-        <div class="linkbox"><input readonly value="${esc(link)}" aria-label="Enlace de invitación"><button class="btn small" type="button" data-copylink>Copiar</button></div>
+        <div class="linkbox"><input readonly value="${esc(link)}" aria-label="Enlace de invitación"><button class="btn small" type="button" data-copylink>${icon('copy')} Copiar</button></div>
         <div class="actions">
           <a class="btn small" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Enviar por WhatsApp</a>
           <a class="btn small" href="mailto:${encodeURIComponent(v.email || '')}?subject=${encodeURIComponent('Invitación a ' + S.club.name)}&body=${encodeURIComponent(msg)}">Enviar por email</a>

@@ -1,3 +1,4 @@
+import { icon } from './lib/icons.js';
 // Utilidades de interfaz compartidas por todos los módulos.
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -115,7 +116,7 @@ export function formValues(form) {
 /** Aviso de permisos para la cabecera de un módulo. */
 export function permNote(perm) {
   if (perm.ok) return '';
-  return `<p class="note" role="note">🔒 ${esc(perm.reason)}</p>`;
+  return `<p class="note" role="note">${icon('lock')} ${esc(perm.reason)}</p>`;
 }
 
 /** Comprime una imagen a un cuadrado (escudo) y devuelve un Blob. */

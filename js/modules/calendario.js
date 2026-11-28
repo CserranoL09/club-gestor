@@ -7,6 +7,7 @@ import { S, visibleTeams, teamsOfSeason, canPlanTeam, canEditTeam, canMatchTeam,
 import { MONTHS, DAYS, addDays, fmt } from '../lib/dates.js';
 import { printButton, wirePrint, printHead, screenCopy } from '../lib/print.js';
 import { SHORT_DAYS, SHARES, iso, parseISO, mins, hhmm, short, shareName, teamColor, rangeOf, matchEnd, findConflicts, buildICS, download } from '../lib/calendar.js';
+import { icon, plate } from '../lib/icons.js';
 
 const VIEWS = [['semana', 'Semana'], ['mes', 'Mes'], ['horarios', 'Horarios']];
 
@@ -32,7 +33,7 @@ export async function render(el, ctx) {
 
   el.innerHTML = `
     <div class="page-head">
-      <div><h1>📅 Calendario</h1><p>${esc(S.club.name)} · ${esc(S.season.name)}</p></div>
+      <div><h1>${plate('calendar', { size: 'title' })}Calendario</h1><p>${esc(S.club.name)} · ${esc(S.season.name)}</p></div>
       <div class="actions no-print">
         ${view !== 'horarios' ? `${printButton()}<button class="btn" type="button" data-ics>Descargar .ics</button>` : ''}
       </div>
@@ -88,13 +89,13 @@ export async function render(el, ctx) {
     .sort((a, b) => a.date.localeCompare(b.date) || (a.start || '99').localeCompare(b.start || '99'));
   for (const e of visible) e.conflict = e.bookings.some((b) => conflicts.has(b.id));
 
-  const icon = { session: '⚽', match: '🏆', booking: '📍' };
+  const kindIcon = { session: 'ball', match: 'trophy', booking: 'pin' };
   const chipFor = (e) => `
     <button type="button" class="ev ev-${e.kind}${e.conflict ? ' ev-conflict' : ''}" data-ev="${e.kind}:${esc(e.id)}" style="--team:${esc(colorOf(e.team))}">
       <span class="ev-time">${e.start ? esc(e.start) : 'Sin hora'}${e.end ? '–' + esc(e.end) : ''}</span>
-      <span class="ev-title"><span aria-hidden="true">${icon[e.kind]}</span> ${esc(e.team?.name || 'Club')} · ${esc(e.title)}</span>
+      <span class="ev-title">${icon(kindIcon[e.kind])} ${esc(e.team?.name || 'Club')} · ${esc(e.title)}</span>
       ${e.bookings.length ? `<span class="ev-fac">${e.bookings.map((b) => `${esc(facName(b.facility_id))}${+b.share < 4 ? ' (' + esc(shareName(b.share).replace(' campo', '')) + ')' : ''}`).join(', ')}</span>` : ''}
-      ${e.conflict ? '<span class="ev-warn">⚠ Solapa con otra reserva</span>' : ''}
+      ${e.conflict ? '<span class="ev-warn">' + icon('alert') + ' Solapa con otra reserva</span>' : ''}
     </button>`;
 
   const today = iso(new Date());
@@ -131,7 +132,7 @@ export async function render(el, ctx) {
         ${picked.length ? `<a class="team-chip reset" href="${link({ equipos: '' })}">Todos</a>` : ''}
       </nav>
     </div>
-    ${nConflicts ? `<p class="note no-print" role="status">⚠ ${nConflicts} ${nConflicts === 1 ? 'evento solapa' : 'eventos solapan'} con otra reserva de la misma instalación. Ábrelos para cambiar el campo o la hora.</p>` : ''}
+    ${nConflicts ? `<p class="note no-print" role="status">${icon('alert')} ${nConflicts} ${nConflicts === 1 ? 'evento solapa' : 'eventos solapan'} con otra reserva de la misma instalación. Ábrelos para cambiar el campo o la hora.</p>` : ''}
     <h2 class="print-only">${esc(S.club.name)} · ${esc(title)}</h2>
     ${!teams.length ? '<div class="card empty"><p>No tienes equipos en esta temporada.</p></div>' : view === 'mes' ? monthHTML() : weekHTML()}`;
 
@@ -157,7 +158,7 @@ export async function render(el, ctx) {
         return `<a class="cal-cell${out ? ' out' : ''}${d === today ? ' today' : ''}" role="gridcell" href="${link({ vista: 'semana', fecha: d })}" data-cell="${d}"
             aria-label="${fmt(parseISO(d))}: ${list.length} ${list.length === 1 ? 'evento' : 'eventos'}">
           <span class="num">${+d.slice(8)}</span>
-          ${list.slice(0, 3).map((e) => `<span class="ev-mini${e.conflict ? ' ev-conflict' : ''}" style="--team:${esc(colorOf(e.team))}">${esc(e.start || '')} ${esc(e.team?.name || '')}${e.kind === 'match' ? ' 🏆' : ''}</span>`).join('')}
+          ${list.slice(0, 3).map((e) => `<span class="ev-mini${e.conflict ? ' ev-conflict' : ''}" style="--team:${esc(colorOf(e.team))}">${esc(e.start || '')} ${esc(e.team?.name || '')}${e.kind === 'match' ? ' ' + icon('trophy') : ''}</span>`).join('')}
           ${list.length > 3 ? `<span class="more">+${list.length - 3} más</span>` : ''}
           <span class="dots" aria-hidden="true">${list.slice(0, 5).map((e) => `<i style="--team:${esc(colorOf(e.team))}"></i>`).join('')}</span>
         </a>`;
@@ -223,7 +224,7 @@ export async function render(el, ctx) {
     const hit = wouldConflict(cand);
     if (!hit) return true;
     return ask(`${facName(cand.facility_id)} ya está ocupado: ${hit.map(describe).join('; ')}. Puedes reservar igualmente y coordinarlo con el otro equipo.`,
-      { title: '⚠ Solape de instalación', yes: 'Reservar igualmente' });
+      { title: 'Solape de instalación', yes: 'Reservar igualmente' });
   }
   const facOptions = (sel = '') => facilities.filter((f) => f.active).map((f) => `<option value="${esc(f.id)}"${f.id === sel ? ' selected' : ''}>${esc(f.name)}</option>`).join('');
   const shareOptions = (sel = 4) => SHARES.map(([k, l]) => `<option value="${k}"${+sel === k ? ' selected' : ''}>${l}</option>`).join('');
@@ -262,7 +263,7 @@ export async function render(el, ctx) {
         const c = conflicts.get(b.id);
         return `<li data-bid="${esc(b.id)}"><div><strong>${esc(facName(b.facility_id))}</strong> · ${esc(shareName(b.share))}<br>
           <small class="muted">${esc(short(b.start_time))}–${esc(short(b.end_time))}</small>
-          ${c ? `<br><small class="warn-text">⚠ Coincide con ${c.with.map((id) => esc(describe(bookings.find((x) => x.id === id)))).join('; ')}</small>` : ''}</div>
+          ${c ? `<br><small class="warn-text">${icon('alert')} Coincide con ${c.with.map((id) => esc(describe(bookings.find((x) => x.id === id)))).join('; ')}</small>` : ''}</div>
           ${canBook ? '<button class="btn small danger" type="button" data-unbook>Quitar</button>' : ''}</li>`;
       }).join('')}</ul>` : '<p class="muted">Sin instalación reservada.</p>'}
       ${canBook && facilities.length ? `
@@ -278,8 +279,8 @@ export async function render(el, ctx) {
 
     const dlg = dialog(`
       <div class="sheet-head"><div><p class="eyebrow" style="color:${esc(colorOf(t))}">${esc(kindName)}</p><h2 id="calDlgTitle">${esc(t?.name || 'Club')} · ${esc(e.title)}</h2></div>
-        <button class="icon-btn" type="button" data-close aria-label="Cerrar">✕</button></div>
-      ${conflictBooking ? `<p class="note">⚠ Coincide con ${conflictBooking.with.map((id) => esc(describe(bookings.find((x) => x.id === id)))).join('; ')}</p>` : ''}
+        <button class="icon-btn" type="button" data-close aria-label="Cerrar">${icon('close')}</button></div>
+      ${conflictBooking ? `<p class="note">${icon('alert')} Coincide con ${conflictBooking.with.map((id) => esc(describe(bookings.find((x) => x.id === id)))).join('; ')}</p>` : ''}
       ${e.kind === 'booking' ? `<p><strong>${esc(facName(e.row.facility_id))}</strong> · ${esc(shareName(e.row.share))}</p>` : ''}
       <form data-edit>${fields}
         ${canChange ? '<div class="actions mt"><button class="btn primary" type="submit">Guardar cambios</button></div>' : ''}
@@ -367,7 +368,7 @@ export async function render(el, ctx) {
     if (!kinds.length && canManageFacilities()) kinds.push(['booking', 'Reserva', '']);
     const defDate = view === 'semana' && !(today >= iso(from) && today <= iso(to)) ? iso(from) : today;
     const dlg = dialog(`
-      <div class="sheet-head"><h2 id="calDlgTitle">Nuevo en el calendario</h2><button class="icon-btn" type="button" data-close aria-label="Cerrar">✕</button></div>
+      <div class="sheet-head"><h2 id="calDlgTitle">Nuevo en el calendario</h2><button class="icon-btn" type="button" data-close aria-label="Cerrar">${icon('close')}</button></div>
       <form data-create>
         <div class="seg" role="radiogroup" aria-label="Tipo">${kinds.map(([k, l], i) => `<label><input type="radio" name="kind" value="${k}"${i ? '' : ' checked'}><span>${l}</span></label>`).join('')}</div>
         <label for="cn_team">Equipo</label><select id="cn_team" name="team_id"></select>

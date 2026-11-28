@@ -3,6 +3,7 @@ import { esc, toast, busy, errMsg } from '../ui.js';
 import { sb } from '../supabase.js';
 import { S, refresh, setPendingInvite, roleLabel, homePath } from '../session.js';
 import { fmt } from '../lib/dates.js';
+import { plate } from '../lib/icons.js';
 
 export async function render(el, ctx) {
   const token = ctx.params.token;
@@ -22,16 +23,16 @@ export async function render(el, ctx) {
   el.innerHTML = '<div class="card empty"><p>Comprobando la invitación…</p></div>';
   const { data, error } = await sb().rpc('get_invitation', { p_token: token });
   if (error) {
-    el.innerHTML = `<div class="card empty"><div class="big">⚠</div><h2>No se ha podido comprobar la invitación</h2><p>${esc(errMsg(error))}</p><a class="btn" href="#/inicio">Ir al inicio</a></div>`;
+    el.innerHTML = `<div class="card empty"><div class="big">${plate('alert', { size: 'lg' })}</div><h2>No se ha podido comprobar la invitación</h2><p>${esc(errMsg(error))}</p><a class="btn" href="#/inicio">Ir al inicio</a></div>`;
     return;
   }
   const inv = Array.isArray(data) ? data[0] : data;
   if (!inv) {
-    el.innerHTML = `<div class="card empty"><div class="big">✉</div><h2>Esta invitación no existe</h2><p>Revisa que has copiado el enlace completo o pide uno nuevo a tu club.</p><a class="btn" href="#/inicio">Ir al inicio</a></div>`;
+    el.innerHTML = `<div class="card empty"><div class="big">${plate('mail', { size: 'lg' })}</div><h2>Esta invitación no existe</h2><p>Revisa que has copiado el enlace completo o pide uno nuevo a tu club.</p><a class="btn" href="#/inicio">Ir al inicio</a></div>`;
     return;
   }
   if (!inv.valid) {
-    el.innerHTML = `<div class="card empty"><div class="big">⌛</div><h2>La invitación ya no es válida</h2><p>Ha caducado, ya se ha usado o se ha anulado. Pide una nueva a <strong>${esc(inv.club_name)}</strong>.</p><a class="btn" href="#/inicio">Ir al inicio</a></div>`;
+    el.innerHTML = `<div class="card empty"><div class="big">${plate('expired', { size: 'lg' })}</div><h2>La invitación ya no es válida</h2><p>Ha caducado, ya se ha usado o se ha anulado. Pide una nueva a <strong>${esc(inv.club_name)}</strong>.</p><a class="btn" href="#/inicio">Ir al inicio</a></div>`;
     return;
   }
 

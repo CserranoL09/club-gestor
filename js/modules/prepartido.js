@@ -12,6 +12,7 @@ import { sheetPrepartido } from '../lib/excelbook.js';
 import { shareOne, downloadJSON } from '../lib/backup.js';
 import { exportBook } from '../lib/xlsx.js';
 import { SYSTEMS, starters, squadMax, sides, score } from '../lib/matches.js';
+import { icon, plate } from '../lib/icons.js';
 
 const POS_ORDER = { POR: 0, DEF: 1, LAT: 2, MC: 3, EXT: 4, DEL: 5 };
 
@@ -19,7 +20,7 @@ export async function render(el, ctx) {
   const client = sb();
   const { data: m, error } = await client.from('matches').select('*').eq('id', ctx.params.id).maybeSingle();
   if (error) throw error;
-  if (!m) { el.innerHTML = '<div class="card empty"><div class="big">🔍</div><h2>Partido no encontrado</h2><p><a href="#/partidos">Volver a los partidos</a></p></div>'; return; }
+  if (!m) { el.innerHTML = '<div class="card empty"><div class="big">' + plate('notfound', { size: 'lg' }) + '</div><h2>Partido no encontrado</h2><p><a href="#/partidos">Volver a los partidos</a></p></div>'; return; }
   const team = S.teams.find((t) => t.id === m.team_id) || S.team;
   const canEdit = canMatchTeam(team.id);
   const dis = canEdit ? '' : 'disabled';
@@ -55,7 +56,7 @@ export async function render(el, ctx) {
       <div class="page-head">
         <div><p class="eyebrow">${m.matchday != null ? `Jornada ${m.matchday} · ` : ''}${m.date ? esc(fmt(new Date(m.date + 'T00:00:00'))) : 'Sin fecha'}${m.time ? ` · ${esc(m.time.slice(0, 5))}` : ''}</p>
           <h1 class="match-title"><span class="${m.is_home ? 'us' : ''}">${esc(home)}</span> <span class="vs">${esc(score(m)) || 'vs'}</span> <span class="${m.is_home ? '' : 'us'}">${esc(away)}</span></h1></div>
-        <div class="actions no-print"><a class="btn" href="#/partidos">← Partidos</a><button class="btn" type="button" data-share title="Descargar en JSON para pasarlo a otro club">Compartir</button><button class="btn" type="button" data-xlsx>Excel</button>${printButton([['list', 'Convocatoria'], ['system', 'Convocatoria con el sistema'], ['full', 'Prepartido completo (cuerpo técnico)']])}</div>
+        <div class="actions no-print"><a class="btn" href="#/partidos">← Partidos</a><button class="btn" type="button" data-share title="Descargar en JSON para pasarlo a otro club">${icon('share')} Compartir</button><button class="btn" type="button" data-xlsx>${icon('sheet')} Excel</button>${printButton([['list', 'Convocatoria'], ['system', 'Convocatoria con el sistema'], ['full', 'Prepartido completo (cuerpo técnico)']])}</div>
       </div>
       <nav class="tabs page-tabs no-print" aria-label="Partido">
         <a class="tab" href="#/partidos/${esc(m.id)}/prepartido" aria-current="page">Prepartido</a>
@@ -93,7 +94,7 @@ export async function render(el, ctx) {
           ${canEdit ? `<div class="actions"><button class="btn small" type="button" data-prev>Copiar del partido anterior</button><button class="btn small" type="button" data-allfree${free.some((p) => p.status === 'D') && n < max ? '' : ' disabled'}>Convocar disponibles</button></div>` : ''}</div>
         <p class="squad-count"><span class="${n > max ? 'warn-text' : ''}"><strong data-n>${n}</strong> / ${max} convocados</span>
           <span class="${ns !== nStart ? 'warn-text' : 'ok-text'}"><strong>${ns}</strong> / ${nStart} titulares${ns !== nStart ? (ns < nStart ? ` · faltan ${nStart - ns}` : ` · sobran ${ns - nStart}`) : ' ✓'}</span></p>
-        ${injured.length ? `<p class="note">⚠ Convocados no disponibles: ${injured.map((s) => { const p = byId.get(s.player_id); return `${esc(p.name)} (${STATUS[p.status][0].toLowerCase()})`; }).join(', ')}.</p>` : ''}
+        ${injured.length ? `<p class="note">${icon('alert')} Convocados no disponibles: ${injured.map((s) => { const p = byId.get(s.player_id); return `${esc(p.name)} (${STATUS[p.status][0].toLowerCase()})`; }).join(', ')}.</p>` : ''}
         <div class="squad-cols">
           <div>
             <h3>Convocados</h3>
@@ -102,7 +103,7 @@ export async function render(el, ctx) {
                 <span class="dorsal">${p.number ?? '–'}</span>
                 <span class="nm">${esc(p.name)} ${p.position ? `<small>${esc(p.position)}</small>` : ''}${p.status !== 'D' ? ` <span class="pill ${STATUS[p.status][1]}">${STATUS[p.status][0]}</span>` : ''}</span>
                 <label class="check st"><input type="checkbox" data-starter${s.starter ? ' checked' : ''} ${dis}> Titular</label>
-                ${canEdit ? `<span class="arrows"><button class="icon-btn small" type="button" data-up aria-label="Subir"${i ? '' : ' disabled'}>↑</button><button class="icon-btn small" type="button" data-out aria-label="Quitar de la convocatoria">✕</button></span>` : ''}
+                ${canEdit ? `<span class="arrows"><button class="icon-btn small" type="button" data-up aria-label="Subir"${i ? '' : ' disabled'}>↑</button><button class="icon-btn small" type="button" data-out aria-label="Quitar de la convocatoria">${icon('close')}</button></span>` : ''}
               </li>`; }).join('')}</ol>` : '<p class="muted">Nadie convocado todavía.</p>'}
           </div>
           ${canEdit ? `<div class="no-print">

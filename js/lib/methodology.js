@@ -3,11 +3,11 @@ import { sb } from '../supabase.js';
 import { S, isAdmin, isCoordinator } from '../session.js';
 
 export const PHASES = [
-  { key: 'ataque', name: 'Ataque', icon: '⚔' },
-  { key: 'defensa', name: 'Defensa', icon: '🛡' },
-  { key: 'trans_ofensiva', name: 'Transición ofensiva', icon: '↗' },
-  { key: 'trans_defensiva', name: 'Transición defensiva', icon: '↙' },
-  { key: 'abp', name: 'Acciones a balón parado', icon: '⚑' }
+  { key: 'ataque', name: 'Ataque', icon: 'attack' },
+  { key: 'defensa', name: 'Defensa', icon: 'defense' },
+  { key: 'trans_ofensiva', name: 'Transición ofensiva', icon: 'trans-off' },
+  { key: 'trans_defensiva', name: 'Transición defensiva', icon: 'trans-def' },
+  { key: 'abp', name: 'Acciones a balón parado', icon: 'abp' }
 ];
 export const STAGES = [
   { key: 'todas', name: 'Todo el club' },
@@ -22,9 +22,9 @@ export const AREAS = [
 ];
 export const TYPICAL_CATEGORIES = ['Prebenjamín', 'Benjamín', 'Alevín', 'Infantil', 'Cadete', 'Juvenil', 'Aficionado'];
 export const TEMPLATE_KINDS = [
-  { key: 'sesion', name: 'Sesión tipo', icon: '⚽', help: 'Estructura de una sesión (bloques y minutos). Se propondrá al crear sesiones.' },
-  { key: 'morfociclo', name: 'Morfociclo', icon: '🔁', help: 'Semana tipo. Se copia a cada equipo nuevo de su etapa y se puede aplicar a los actuales.' },
-  { key: 'macrociclo', name: 'Macrociclo', icon: '📈', help: 'Contenidos por semanas (p. ej. porteros). Se copia a cada equipo nuevo de su etapa.' }
+  { key: 'sesion', name: 'Sesión tipo', icon: 'ball', help: 'Estructura de una sesión (bloques y minutos). Se propondrá al crear sesiones.' },
+  { key: 'morfociclo', name: 'Morfociclo', icon: 'morpho', help: 'Semana tipo. Se copia a cada equipo nuevo de su etapa y se puede aplicar a los actuales.' },
+  { key: 'macrociclo', name: 'Macrociclo', icon: 'macro', help: 'Contenidos por semanas (p. ej. porteros). Se copia a cada equipo nuevo de su etapa.' }
 ];
 
 export const phaseName = (k) => PHASES.find((p) => p.key === k)?.name || k;

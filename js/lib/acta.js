@@ -1,11 +1,11 @@
 // Acta del partido (hoja PARTIDO): eventos, resultado y estadísticas por jugador calculadas solas.
 
 export const EVENT_TYPES = {
-  goal: { label: 'Gol', icon: '⚽', cls: 'ev-goal' },
-  goal_against: { label: 'Gol rival', icon: '🥅', cls: 'ev-against' },
-  yellow: { label: 'Amarilla', icon: '🟨', cls: 'ev-yellow' },
-  red: { label: 'Roja', icon: '🟥', cls: 'ev-red' },
-  sub: { label: 'Cambio', icon: '🔁', cls: 'ev-sub' }
+  goal: { label: 'Gol', icon: 'ball', cls: 'ev-goal' },
+  goal_against: { label: 'Gol rival', icon: 'net', cls: 'ev-against' },
+  yellow: { label: 'Amarilla', icon: 'card', cls: 'ev-yellow' },
+  red: { label: 'Roja', icon: 'card-red', cls: 'ev-red' },
+  sub: { label: 'Cambio', icon: 'sub', cls: 'ev-sub' }
 };
 export const ORIGINS = ['Combinativo', 'Directo', 'Transición', 'ABP'];
 export const DEFAULT_COUNTERS = ['Recuperaciones', 'Pérdidas', 'Faltas', 'Ocasiones'];

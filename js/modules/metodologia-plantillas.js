@@ -5,6 +5,7 @@ import { sb } from '../supabase.js';
 import { S } from '../session.js';
 import { autosaver } from '../store.js';
 import { TEMPLATE_KINDS, STAGES, stageName, EXAMPLE_SESSION, EXAMPLE_MACRO, DAYS } from '../lib/methodology.js';
+import { icon } from '../lib/icons.js';
 
 const BLOCK_KINDS = [['warmup', 'Calentamiento'], ['task', 'Tarea'], ['cooldown', 'Vuelta a la calma']];
 const MATCH_DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -23,7 +24,7 @@ export async function render(el, { canEdit, query }) {
     return `
       <section class="card tpl-kind" data-kind="${k.key}">
         <div class="section-head">
-          <div><h2><span aria-hidden="true">${k.icon}</span> ${k.name} <span class="count">${list.length}</span></h2><p class="hint">${esc(k.help)}</p></div>
+          <div><h2>${icon(k.icon)} ${k.name} <span class="count">${list.length}</span></h2><p class="hint">${esc(k.help)}</p></div>
           ${canEdit ? `<button class="btn small" type="button" data-new="${k.key}">+ Nueva plantilla</button>` : ''}
         </div>
         ${list.length ? `<ul class="list">${list.map((t) => `
@@ -77,7 +78,7 @@ function renderEditor(el, t, all, canEdit) {
               <input data-b="title" value="${esc(b.title)}" maxlength="60" aria-label="Título del bloque ${i + 1}" ${lock}>
               <input data-b="minutes" type="number" min="0" max="120" value="${esc(b.minutes ?? '')}" aria-label="Minutos del bloque ${i + 1}" ${lock}>
               <input data-b="objective" value="${esc(b.objective || '')}" maxlength="200" placeholder="Objetivo" aria-label="Objetivo del bloque ${i + 1}" ${lock}>
-              ${canEdit ? `<span class="arrows"><button class="icon-btn small" type="button" data-bmove="-1" aria-label="Subir">↑</button><button class="icon-btn small" type="button" data-bdel aria-label="Quitar">✕</button></span>` : '<span></span>'}
+              ${canEdit ? `<span class="arrows"><button class="icon-btn small" type="button" data-bmove="-1" aria-label="Subir">↑</button><button class="icon-btn small" type="button" data-bdel aria-label="Quitar">${icon('close')}</button></span>` : '<span></span>'}
             </div>`).join('')}
         </div>
         ${canEdit ? '<button class="btn small" type="button" data-badd>+ Añadir bloque</button>' : ''}
@@ -94,7 +95,7 @@ function renderEditor(el, t, all, canEdit) {
               <tr data-r="${i}">
                 <th scope="row"><input data-rl value="${esc(r.label)}" maxlength="60" aria-label="Nombre de la fila ${i + 1}" ${lock}></th>
                 ${DAYS.map(([k, n]) => `<td><textarea data-rv="${k}" rows="2" aria-label="${esc(r.label)} · ${n}" ${lock}>${esc(r.values?.[k] || '')}</textarea></td>`).join('')}
-                ${canEdit ? '<td><button class="icon-btn small" type="button" data-rdel aria-label="Quitar fila">✕</button></td>' : ''}
+                ${canEdit ? '<td><button class="icon-btn small" type="button" data-rdel aria-label="Quitar fila">' + icon('close') + '</button></td>' : ''}
               </tr>`).join('')}</tbody>
           </table>
         </div>

@@ -2,6 +2,7 @@
 import { esc, busy } from '../ui.js';
 import { S, isAdmin, selectTeam, ROLE_LABEL } from '../session.js';
 import { loadClubOverview, personName } from '../lib/clubdata.js';
+import { icon, plate } from '../lib/icons.js';
 
 const MOD = { f11: 'Fútbol 11', f7: 'Fútbol 7' };
 
@@ -14,7 +15,7 @@ export async function render(el, ctx) {
 
   el.innerHTML = `
     <div class="page-head">
-      <div><h1>🛡 Equipos</h1><p>Temporada ${esc(S.season?.name || '')} · ${d.teams.length} ${d.teams.length === 1 ? 'equipo' : 'equipos'}</p></div>
+      <div><h1>${plate('teams', { size: 'title' })}Equipos</h1><p>Temporada ${esc(S.season?.name || '')} · ${d.teams.length} ${d.teams.length === 1 ? 'equipo' : 'equipos'}</p></div>
       ${isAdmin() ? '<a class="btn primary" href="#/config?tab=temporadas">+ Nuevo equipo</a>' : ''}
     </div>
     ${cats.length > 1 ? `
@@ -37,8 +38,8 @@ export async function render(el, ctx) {
             ${staff.length ? `<ul class="plain-list staff">${staff.map((m) => `<li><span class="avatar sm" aria-hidden="true">${esc(personName(m).slice(0, 1).toUpperCase())}</span><span><strong>${esc(personName(m))}</strong><br><small class="muted">${esc(ROLE_LABEL[m.role])}${m.specialty ? ' · ' + esc(m.specialty) : ''}</small></span></li>`).join('')}</ul>`
               : '<p class="muted">Sin cuerpo técnico asignado.</p>'}
             <p class="team-meta">
-              <span>👥 ${pl.total} jugadores</span>
-              ${pl.injured ? `<span>🩹 ${pl.injured} lesionados</span>` : ''}
+              <span>${icon('squad')} ${pl.total} jugadores</span>
+              ${pl.injured ? `<span>${icon('injury')} ${pl.injured} lesionados</span>` : ''}
               ${head ? '' : '<span class="pill warn">Sin entrenador principal</span>'}
             </p>
             <div class="actions">
@@ -47,7 +48,7 @@ export async function render(el, ctx) {
             </div>
           </article>`;
         }).join('')}
-      </div>` : `<div class="card empty"><div class="big">🛡</div><h2>No hay equipos</h2><p>${isAdmin() ? 'Crea los equipos de la temporada en Configuración → Temporadas y equipos.' : 'No coordinas ningún equipo en esta temporada.'}</p></div>`}`;
+      </div>` : `<div class="card empty"><div class="big">${plate('teams', { size: 'lg' })}</div><h2>No hay equipos</h2><p>${isAdmin() ? 'Crea los equipos de la temporada en Configuración → Temporadas y equipos.' : 'No coordinas ningún equipo en esta temporada.'}</p></div>`}`;
 
   el.querySelectorAll('[data-enter]').forEach((b) => b.addEventListener('click', () => busy(b, async () => {
     selectTeam(b.dataset.enter);

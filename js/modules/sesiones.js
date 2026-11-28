@@ -10,6 +10,7 @@ import { objectivesFor, stageOf, AREAS } from '../lib/methodology.js';
 import { dayGuide, guideHTML } from '../lib/morpho.js';
 import { readJSON, importOne } from '../lib/backup.js';
 import { defaultBlocks, totalTime, taskCount, periodOf, dayKey, MEMBER_STAFF } from '../lib/sessions.js';
+import { icon, plate } from '../lib/icons.js';
 
 export async function render(el, ctx) {
   if (ctx.params?.id) return (await import('./sesion.js')).render(el, ctx);
@@ -49,7 +50,7 @@ export async function render(el, ctx) {
 
   el.innerHTML = `
     <div class="page-head">
-      <div><h1>⚽ Sesiones</h1><p>${esc(team.name)} · ${esc(S.season?.name || '')} · ${all.length} ${all.length === 1 ? 'sesión' : 'sesiones'}</p></div>
+      <div><h1>${plate('ball', { size: 'title' })}Sesiones</h1><p>${esc(team.name)} · ${esc(S.season?.name || '')} · ${all.length} ${all.length === 1 ? 'sesión' : 'sesiones'}</p></div>
       ${canCreate ? `<div class="actions"><label class="btn">Importar sesión<input type="file" accept=".json,application/json" data-import1 hidden></label><button class="btn primary" type="button" data-new>+ Nueva sesión</button></div>` : ''}
     </div>
     ${permNote(perm)}
@@ -68,17 +69,17 @@ export async function render(el, ctx) {
               <span class="ses-date"><strong>${esc(fmt(s.date + 'T00:00:00'))}</strong>${s.time ? ` · ${esc(s.time.slice(0, 5))}` : ''}</span>
               <span class="ses-title">${s.number ? `Sesión ${s.number}` : 'Sesión'}${s.objectives?.general ? ` · ${esc(s.objectives.general)}` : ''}</span>
               <span class="ses-meta">
-                <span title="Duración prevista">⏱ ${s.duration_min ?? '—'} min${totalTime(s.blocks) && s.duration_min && totalTime(s.blocks) > s.duration_min ? ' <span class="warn-text">⚠</span>' : ''}</span>
-                <span title="Tareas">🧩 ${taskCount(s.blocks)} ${taskCount(s.blocks) === 1 ? 'tarea' : 'tareas'}</span>
-                <span title="Asistencia (disponibles / registrados)">👥 ${attOf(s)}</span>
+                <span title="Duración prevista">${icon('timer')} ${s.duration_min ?? '—'} min${totalTime(s.blocks) && s.duration_min && totalTime(s.blocks) > s.duration_min ? ' <span class="warn-text">' + icon('alert', { label: 'Supera la duración' }) + '</span>' : ''}</span>
+                <span title="Tareas">${icon('task')} ${taskCount(s.blocks)} ${taskCount(s.blocks) === 1 ? 'tarea' : 'tareas'}</span>
+                <span title="Asistencia (disponibles / registrados)">${icon('squad')} ${attOf(s)}</span>
               </span>
             </a>
             ${canCreate || canDelete ? `<span class="actions">
               ${canCreate ? '<button class="btn small" type="button" data-dup>Duplicar</button>' : ''}
-              ${canDelete ? '<button class="icon-btn small" type="button" data-del aria-label="Borrar la sesión">✕</button>' : ''}
+              ${canDelete ? '<button class="icon-btn small" type="button" data-del aria-label="Borrar la sesión">' + icon('close') + '</button>' : ''}
             </span>` : ''}
           </li>`).join('')}</ul>
-      </section>`).join('') : `<div class="card empty"><div class="big">⚽</div><h2>${all.length ? 'No hay sesiones con esos filtros' : 'Todavía no hay sesiones'}</h2>
+      </section>`).join('') : `<div class="card empty"><div class="big">${plate('ball', { size: 'lg' })}</div><h2>${all.length ? 'No hay sesiones con esos filtros' : 'Todavía no hay sesiones'}</h2>
         <p>${canCreate ? 'Crea la primera con «Nueva sesión» o genéralas desde el horario en el <a href="#/calendario">Calendario</a>.' : ''}</p></div>`}
     <div id="thread" class="no-print"></div>`;
 
@@ -208,7 +209,7 @@ export async function render(el, ctx) {
     if (o && (AREAS.some((a) => (o.objectives?.[a.key] || []).length))) {
       const box = document.createElement('section');
       box.className = 'card club-objectives no-print';
-      box.innerHTML = `<details><summary><strong>🎯 Objetivos del club para ${esc(o.category)}</strong></summary>
+      box.innerHTML = `<details><summary><strong>${icon('target')} Objetivos del club para ${esc(o.category)}</strong></summary>
         <div class="obj-grid read mt">${AREAS.map((a) => `<div><h3>${a.name}</h3>${(o.objectives?.[a.key] || []).length ? `<ul>${o.objectives[a.key].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted">—</p>'}</div>`).join('')}</div></details>`;
       el.querySelector('#thread').before(box);
     }

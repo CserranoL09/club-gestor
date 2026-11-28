@@ -5,6 +5,7 @@ import { S } from '../session.js';
 import { autosaver } from '../store.js';
 import { PHASES, STAGES, stageName, EXAMPLE_PRINCIPLES } from '../lib/methodology.js';
 import { uploadClubImage, removeClubImage, signedUrls } from '../lib/images.js';
+import { icon, plate } from '../lib/icons.js';
 
 export async function render(el, { canEdit, query }) {
   const client = sb();
@@ -27,7 +28,7 @@ export async function render(el, { canEdit, query }) {
           <span class="arrows">
             <button class="icon-btn small" type="button" data-move="-1" aria-label="Subir">↑</button>
             <button class="icon-btn small" type="button" data-move="1" aria-label="Bajar">↓</button>
-            <button class="icon-btn small" type="button" data-del aria-label="Borrar">✕</button>
+            <button class="icon-btn small" type="button" data-del aria-label="Borrar">${icon('close')}</button>
           </span>
         </div>
         <textarea data-f="description" rows="2" maxlength="2000" placeholder="Explicación, comportamientos esperados, ejemplos…">${esc(p.description)}</textarea>
@@ -55,14 +56,14 @@ export async function render(el, { canEdit, query }) {
     </div>
     ${!all.length ? `
       <div class="card empty">
-        <div class="big">📘</div><h2>El modelo de juego está vacío</h2>
+        <div class="big">${plate('method', { size: 'lg' })}</div><h2>El modelo de juego está vacío</h2>
         <p>${canEdit ? 'Escribe los principios del club por fases o empieza con un ejemplo basado en las fases de tu Excel (conservación, progresión, finalización; recuperación, contención, protección) y adáptalo.' : 'La Dirección o la Coordinación aún no han definido el modelo de juego.'}</p>
         ${canEdit ? '<button class="btn primary" type="button" data-example>Empezar con el ejemplo</button>' : ''}
       </div>` : ''}
     <div class="phases">
       ${PHASES.map((ph) => `
         <section class="card phase" data-phase="${ph.key}">
-          <h2><span aria-hidden="true">${ph.icon}</span> ${ph.name} <span class="count">${roots(ph.key).length}</span></h2>
+          <h2>${icon(ph.icon)} ${ph.name} <span class="count">${roots(ph.key).length}</span></h2>
           <ul class="principles">${roots(ph.key).map((p) => principle(p)).join('') || (canEdit ? '' : '<li class="hint">Sin principios en esta fase.</li>')}</ul>
           ${canEdit ? '<button class="btn small" type="button" data-add>+ Principio</button>' : ''}
         </section>`).join('')}

@@ -1,7 +1,17 @@
 // Sube APP_VERSION y añade la entrada al principio de CHANGELOG en cada versión nueva.
-export const APP_VERSION = '0.24.0';
+export const APP_VERSION = '0.25.0';
 
 export const CHANGELOG = [
+  {
+    version: '0.25.0',
+    date: '28/11/2026',
+    items: [
+      'Iconos propios en blanco y negro en toda la interfaz (navegación, cabecera, títulos, botones de inicio, menú de usuario, acciones, avisos, estados vacíos y acta del partido): dibujos de línea sencillos y del mismo grosor, sin emojis ni colores.',
+      'Configuración → Club → «Estilo de iconos»: «Claro» (fondo blanco, dibujo negro), «Oscuro» (fondo negro, dibujo blanco) o «Automático» (según el tema), con contraste máximo en los dos temas.',
+      'Icono de la pestaña y de la app instalada en el móvil o el ordenador (PWA) en las dos variantes, según el estilo elegido.',
+      'Al imprimir o guardar en PDF los iconos salen siempre en negro sobre blanco. Los emojis que escribas en tus textos no cambian.'
+    ]
+  },
   {
     version: '0.24.0',
     date: '27/11/2026',

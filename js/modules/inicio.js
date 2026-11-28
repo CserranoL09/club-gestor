@@ -7,6 +7,7 @@ import { WIDGETS, normalizeLayout, orderedModules } from '../lib/layout.js';
 import { microcycleAt } from '../lib/periodization.js';
 import { fmt, mondayOf, addDays } from '../lib/dates.js';
 import { mountThread, entityInfo, sectionLabel } from '../lib/comments.js';
+import { icon, plate } from '../lib/icons.js';
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const dayDiff = (dateStr) => Math.round((new Date(dateStr + 'T00:00:00') - new Date(iso(new Date()) + 'T00:00:00')) / 86400000);
@@ -60,17 +61,17 @@ export async function render(el) {
 
 function moduleTile(m, href) {
   const lock = isConfigured && m.perm !== 'read' && !permission(m.perm).ok
-    ? '<span class="lock" title="Con tu rol solo puedes verlo">🔒 Solo ver</span>' : '';
+    ? '<span class="lock" title="Con tu rol solo puedes verlo">' + icon('lock') + ' Solo ver</span>' : '';
   return `
     <a class="module" href="${esc(href)}" data-module="${esc(m.key)}">
-      <span class="ico" aria-hidden="true">${esc(m.icon)}</span>
+      ${plate(m.icon)}
       <span><strong>${esc(m.label)}</strong><span>${esc(m.desc)}</span>${lock}</span>
     </a>`;
 }
 
 function skeleton(key) {
   const w = WIDGETS.find((x) => x.key === key);
-  return `<article class="card widget is-loading" data-widget="${key}"><h3><span aria-hidden="true">${w.icon}</span> ${esc(w.name)}</h3><p class="muted">Cargando…</p></article>`;
+  return `<article class="card widget is-loading" data-widget="${key}"><h3>${icon(w.icon)} ${esc(w.name)}</h3><p class="muted">Cargando…</p></article>`;
 }
 
 // ---------------------------------------------------------------------
@@ -131,7 +132,7 @@ function card(key, body, link) {
   const w = WIDGETS.find((x) => x.key === key);
   return `
     <article class="card widget" data-widget="${key}">
-      <h3><span aria-hidden="true">${w.icon}</span> ${esc(w.name)}</h3>
+      <h3>${icon(w.icon)} ${esc(w.name)}</h3>
       ${body}
       ${link ? `<a class="widget-link" href="${esc(link[0])}">${esc(link[1])} →</a>` : ''}
     </article>`;
@@ -182,7 +183,7 @@ function widget(key, d) {
     case 'lesionados': {
       if (failed(d.injured)) return card(key, errorBody);
       const list = d.injured || [];
-      if (!list.length) return card(key, '<p class="big-line">Ninguno 💪</p>', ['#/plantilla', 'Ver plantilla']);
+      if (!list.length) return card(key, '<p class="big-line">Ninguno</p>', ['#/plantilla', 'Ver plantilla']);
       const shown = list.slice(0, 5).map((p) => `<li>${p.number != null ? `<span class="num">${esc(p.number)}</span>` : ''}${esc(p.name)}</li>`).join('');
       return card(key, `<p class="big-line">${list.length} ${list.length === 1 ? 'lesionado' : 'lesionados'}</p><ul class="plain-list">${shown}${list.length > 5 ? `<li class="muted">y ${list.length - 5} más</li>` : ''}</ul>`, ['#/plantilla', 'Ver plantilla']);
     }
@@ -209,7 +210,7 @@ function widget(key, d) {
       return card(key, `
         <p class="big-line">${n} ${n === 1 ? 'pendiente' : 'pendientes'}</p>
         <blockquote class="quote">${esc(String(c.text).slice(0, 140))}${c.text.length > 140 ? '…' : ''}</blockquote>
-        <p class="hint">${c.author?.is_teacher ? '🎓 ' : ''}${esc(c.author?.full_name || '')} · ${esc(entityInfo(c.entity, c.entity_id, c.section).label)}${sectionLabel(c.section) ? ' · ' + esc(sectionLabel(c.section)) : ''} · ${esc(fmt(c.created_at))}</p>`, [entityInfo(c.entity, c.entity_id, c.section).href, 'Ir al apartado']);
+        <p class="hint">${c.author?.is_teacher ? icon('teacher') + ' ' : ''}${esc(c.author?.full_name || '')} · ${esc(entityInfo(c.entity, c.entity_id, c.section).label)}${sectionLabel(c.section) ? ' · ' + esc(sectionLabel(c.section)) : ''} · ${esc(fmt(c.created_at))}</p>`, [entityInfo(c.entity, c.entity_id, c.section).href, 'Ir al apartado']);
     }
     default:
       return '';

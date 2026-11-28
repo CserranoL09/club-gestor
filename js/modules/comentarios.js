@@ -3,6 +3,7 @@ import { esc, busy, toast } from '../ui.js';
 import { sb } from '../supabase.js';
 import { S, visibleTeams, isClubManager, selectTeam } from '../session.js';
 import { entityInfo, mountThread, canCommentTeam, sectionLabel } from '../lib/comments.js';
+import { plate } from '../lib/icons.js';
 
 export async function render(el, ctx) {
   const teams = visibleTeams();
@@ -17,7 +18,7 @@ export async function render(el, ctx) {
 
   el.innerHTML = `
     <div class="page-head">
-      <div><h1>💬 Comentarios</h1><p>Seguimiento entre la ${isClubManager() ? 'Dirección y Coordinación y los entrenadores' : 'Coordinación del club y tu cuerpo técnico'}.</p></div>
+      <div><h1>${plate('comments', { size: 'title' })}Comentarios</h1><p>Seguimiento entre la ${isClubManager() ? 'Dirección y Coordinación y los entrenadores' : 'Coordinación del club y tu cuerpo técnico'}.</p></div>
     </div>
     <div class="filters card">
       <label class="inline-label">Equipo
@@ -47,7 +48,7 @@ export async function render(el, ctx) {
   const teamName = (id) => teams.find((t) => t.id === id)?.name || 'Equipo';
 
   if (!data.length) {
-    box.innerHTML = `<div class="card empty"><div class="big">💬</div><h2>${state === 'abiertos' ? 'Nada pendiente' : 'Sin comentarios'}</h2>
+    box.innerHTML = `<div class="card empty"><div class="big">${plate('comments', { size: 'lg' })}</div><h2>${state === 'abiertos' ? 'Nada pendiente' : 'Sin comentarios'}</h2>
       <p>${state === 'abiertos' ? 'No hay comentarios abiertos.' : 'No hay comentarios con este filtro.'} Los comentarios se escriben en «Mi equipo» y en cada apartado de un equipo.</p></div>`;
     return;
   }

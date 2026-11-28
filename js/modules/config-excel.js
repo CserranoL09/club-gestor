@@ -7,6 +7,7 @@ import { exportBook, readBook } from '../lib/xlsx.js';
 import { sheetSesion, sheetPeriodizacion, sheetMacrociclo, sheetMorfociclo, sheetPrepartido, sheetPartido, sheetPostpartido, sheetPlantilla, sheetEstadisticas } from '../lib/excelbook.js';
 import { detect, matchRow, sessionRow, contentsFor, norm } from '../lib/excelimport.js';
 import { defaultPeriodization, weeksOf } from '../lib/periodization.js';
+import { icon } from '../lib/icons.js';
 
 const SHEETS = 'SESIÓN, PERIODIZACIÓN, MACROCICLO, MORFOCICLO, PREPARTIDO, PARTIDO, POSTPARTIDO, PLANTILLA y ESTADÍSTICAS';
 
@@ -46,13 +47,13 @@ export async function render(el) {
   const canExport = canReadTeam(team.id) || canImport;
   el.innerHTML = `
     <section class="card">
-      <h2>📤 Exportar temporada a Excel</h2>
+      <h2>${icon('export')} Exportar temporada a Excel</h2>
       <p>Un .xlsx de <strong>${esc(team.name)}</strong> · ${esc(S.season?.name || '')} con las hojas ${SHEETS}: las mismas que tu plantilla, con fechas reales de Excel, anchos de columna y cabeceras fijas.</p>
-      <button class="btn primary" type="button" data-export${canExport ? '' : ' disabled'}>Exportar temporada a Excel</button>
+      <button class="btn primary" type="button" data-export${canExport ? '' : ' disabled'}>${icon('export')} Exportar temporada a Excel</button>
       <p class="hint">Cada módulo tiene también su botón «Excel» para exportar solo lo que estás viendo.</p>
     </section>
     <section class="card">
-      <h2>📥 Importar desde mi Excel</h2>
+      <h2>${icon('import')} Importar desde mi Excel</h2>
       ${canImport ? `<p>Elige tu archivo «Control competición TEMPORADA» (o uno exportado por la app, o un CSV con «Dorsal;Nombre;Posición»). Primero verás lo que se ha encontrado y eliges qué importar; no se guarda nada hasta que pulses «Importar».</p>
         <label class="btn">Elegir archivo…<input type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,text/csv" data-file hidden></label>
         <p class="hint">Se ignoran los textos de ejemplo de la plantilla («Jugador 1», «AAA», «dd/mm/aaaa»). Todo se limpia y se comprueba antes de guardar.</p>`
@@ -100,7 +101,7 @@ export async function render(el) {
       <div class="imp-preview">
         <h3>Encontrado en «${esc(fileName)}»</h3>
         <p class="hint">Hojas: ${f.sheets.map(esc).join(', ')}</p>
-        ${f.warnings.map((w) => `<p class="note">⚠ ${esc(w)}</p>`).join('')}
+        ${f.warnings.map((w) => `<p class="note">${icon('alert')} ${esc(w)}</p>`).join('')}
         ${nothing ? '<p class="note">No se ha encontrado nada que importar: la plantilla parece vacía (solo textos de ejemplo).</p>' : ''}
         ${f.players.length ? `<fieldset class="imp-group">${head('players', 'Jugadores nuevos', newPlayers.length, newPlayers.length > 0, f.players.length > newPlayers.length ? `${f.players.length - newPlayers.length} ya están en la plantilla y no se tocan.` : '')}
           <div class="imp-list">${f.players.map((p, i) => p.existing ? '' : chk('players', i, true, `${p.number != null ? `<b>${p.number}</b> ` : ''}${esc(p.name)}`, p.numberTaken ? 'dorsal ocupado: entra sin dorsal' : '')).join('')}</div></fieldset>` : ''}

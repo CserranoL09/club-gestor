@@ -11,13 +11,14 @@ import { ORIGINS } from '../lib/post.js';
 import { played, playerTotals } from '../lib/seasonstats.js';
 import { bars, donut, line, CAT } from '../lib/charts.js';
 import { printButton, wirePrint, printHead, screenCopy } from '../lib/print.js';
+import { plate } from '../lib/icons.js';
 
 export async function render(el, ctx) {
   const client = sb();
   const { data: p, error } = await client.from('players').select('*').eq('id', ctx.params.id).maybeSingle();
   if (error) throw error;
   if (!p || !canReadTeam(p.team_id)) {
-    el.innerHTML = '<div class="card empty"><div class="big">🔍</div><h2>Jugador no encontrado</h2><p><a href="#/plantilla">Volver a la plantilla</a></p></div>';
+    el.innerHTML = '<div class="card empty"><div class="big">' + plate('notfound', { size: 'lg' }) + '</div><h2>Jugador no encontrado</h2><p><a href="#/plantilla">Volver a la plantilla</a></p></div>';
     return;
   }
   const team = S.teams.find((t) => t.id === p.team_id) || S.team;
@@ -61,7 +62,7 @@ export async function render(el, ctx) {
           <div><dt>Minutos</dt><dd>${t.minutes} <small class="muted">(${t.pct}%)</small></dd></div>
           <div><dt>Goles</dt><dd>${t.goals}${t.goals ? ` <small class="muted">${ORIGINS.filter((o) => t.gf[o]).map((o) => `${o.toLowerCase()} ${t.gf[o]}`).join(', ')}</small>` : ''}</dd></div>
           <div><dt>Asistencias</dt><dd>${t.assists}</dd></div>
-          <div><dt>Tarjetas</dt><dd>🟨 ${t.yellow} · 🟥 ${t.red}</dd></div>
+          <div><dt>Tarjetas</dt><dd>${t.yellow} amarillas · ${t.red} rojas</dd></div>
           <div><dt>Goles en contra en el campo</dt><dd>${t.against}</dd></div>
           <div><dt>Nota media</dt><dd>${t.avg != null ? t.avg.toFixed(1) : '—'}</dd></div>
         </dl>

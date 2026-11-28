@@ -4,6 +4,7 @@ import { sb } from '../supabase.js';
 import { S } from '../session.js';
 import { PHASES, phaseName, clubCategories } from '../lib/methodology.js';
 import { uploadClubImage, removeClubImage, signedUrls } from '../lib/images.js';
+import { icon, plate } from '../lib/icons.js';
 
 const STATUS = { oficial: ['Oficial', 'ok'], propuesta: ['Propuesta', 'warn'], rechazada: ['Rechazada', ''] };
 const lines = (t) => String(t || '').split('\n').map((x) => x.trim()).filter(Boolean);
@@ -61,7 +62,7 @@ export async function render(el, { canEdit, query }) {
     </form>
     <div id="taskForm"></div>
     ${shown.length ? `<div class="task-grid">${shown.map(card).join('')}</div>`
-      : `<div class="card empty"><div class="big">🧩</div><p>${state === 'oficial' ? 'Aún no hay tareas oficiales. ' + (canEdit ? 'Crea la primera o revisa las propuestas de los entrenadores.' : 'Puedes proponer las tuyas.') : 'No hay tareas con este filtro.'}</p></div>`}`;
+      : `<div class="card empty"><div class="big">${plate('task', { size: 'lg' })}</div><p>${state === 'oficial' ? 'Aún no hay tareas oficiales. ' + (canEdit ? 'Crea la primera o revisa las propuestas de los entrenadores.' : 'Puedes proponer las tuyas.') : 'No hay tareas con este filtro.'}</p></div>`}`;
 
   function card(t) {
     const b = t.block || {};
@@ -74,7 +75,7 @@ export async function render(el, { canEdit, query }) {
         <header><h3>${esc(t.title || 'Sin título')}</h3><span class="pill ${cls}">${label}</span></header>
         <p class="muted task-meta">${[t.phase && phaseName(t.phase), t.principle_id && prName(t.principle_id)].filter(Boolean).map(esc).join(' · ') || 'Sin fase'}</p>
         ${(t.categories || []).length ? `<p class="mini-chips">${t.categories.map((c) => `<span>${esc(c)}</span>`).join('')}</p>` : ''}
-        <p class="task-facts">${[b.players && `👥 ${b.players}`, b.space && `📐 ${b.space}`, b.duration && `⏱ ${b.duration}'`].filter(Boolean).map(esc).join(' · ')}</p>
+        <p class="task-facts">${[b.players && ['squad', b.players], b.space && ['space', b.space], b.duration && ['timer', `${b.duration}'`]].filter(Boolean).map(([i, v]) => `${icon(i)} ${esc(v)}`).join(' · ')}</p>
         ${b.description ? `<p class="task-desc">${esc(b.description).replace(/\n/g, '<br>')}</p>` : ''}
         ${b.variants?.length ? `<details><summary>Variantes (${b.variants.length})</summary><ul>${b.variants.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></details>` : ''}
         ${b.material ? `<p class="hint">Material: ${esc(b.material)}</p>` : ''}

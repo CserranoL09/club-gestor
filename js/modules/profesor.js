@@ -4,6 +4,7 @@ import { sb } from '../supabase.js';
 import { S, isTeacher, viewClub } from '../session.js';
 import { exportBook } from '../lib/xlsx.js';
 import { rerender } from '../router.js';
+import { plate, icon } from '../lib/icons.js';
 
 const COLS = [
   ['students', 'Alumno'], ['club_name', 'Club'], ['teams', 'Equipos'], ['sessions', 'Sesiones'], ['matches', 'Partidos'],
@@ -20,7 +21,7 @@ const ago = (d) => {
 
 export async function render(el, ctx) {
   if (!isTeacher()) {
-    el.innerHTML = `<div class="card empty"><div class="big">🎓</div><h2>Panel del profesor</h2>
+    el.innerHTML = `<div class="card empty"><div class="big">${plate('teacher', { size: 'lg' })}</div><h2>Panel del profesor</h2>
       <p>Este panel es para profesores que siguen los clubes de sus alumnos. Si eres profesor, actívalo en <a href="#/perfil">Mi perfil</a>.</p></div>`;
     return;
   }
@@ -55,7 +56,7 @@ export async function render(el, ctx) {
 
   el.innerHTML = `
     <div class="page-head">
-      <div><h1>🎓 Panel del profesor</h1><p>${classes.filter((c) => !c.archived).length} ${classes.filter((c) => !c.archived).length === 1 ? 'clase activa' : 'clases activas'} · ${total} ${total === 1 ? 'club' : 'clubes'} de alumnos. Ves sus clubes en solo lectura y les dejas comentarios en cada apartado.</p></div>
+      <div><h1>${plate('teacher', { size: 'title' })}Panel del profesor</h1><p>${classes.filter((c) => !c.archived).length} ${classes.filter((c) => !c.archived).length === 1 ? 'clase activa' : 'clases activas'} · ${total} ${total === 1 ? 'club' : 'clubes'} de alumnos. Ves sus clubes en solo lectura y les dejas comentarios en cada apartado.</p></div>
     </div>
     <section class="card">
       <h2>Nueva clase</h2>
@@ -69,7 +70,7 @@ export async function render(el, ctx) {
       <label class="inline-label grow">Buscar alumno, club o equipo<input type="search" data-search value="${esc(search)}" placeholder="Nombre…"></label>
       <label class="check"><input type="checkbox" data-archived${showArchived ? ' checked' : ''}> Ver clases archivadas</label>
     </div>
-    ${shown.length ? shown.map((c) => classCard(c, filter(rowsOf[c.id]), rowsOf[c.id].length)).join('') : `<div class="card empty"><div class="big">📚</div><h2>${classes.length ? 'No hay clases activas' : 'Todavía no tienes clases'}</h2><p>Crea una clase y comparte su código con tus alumnos.</p></div>`}`;
+    ${shown.length ? shown.map((c) => classCard(c, filter(rowsOf[c.id]), rowsOf[c.id].length)).join('') : `<div class="card empty"><div class="big">${plate('library', { size: 'lg' })}</div><h2>${classes.length ? 'No hay clases activas' : 'Todavía no tienes clases'}</h2><p>Crea una clase y comparte su código con tus alumnos.</p></div>`}`;
 
   function classCard(c, rows, n) {
     const th = (k, l) => `<th scope="col"><button type="button" class="th-sort${sort === k ? ' on' : ''}" data-sort="${k}">${l}${sort === k ? (dir === 1 ? ' ▲' : ' ▼') : ''}</button></th>`;
@@ -83,7 +84,7 @@ export async function render(el, ctx) {
           </div>
           <div class="prof-code">
             <span class="code" aria-label="Código de la clase">${esc(c.join_code)}</span>
-            <button class="btn small" type="button" data-copy="${esc(c.join_code)}">Copiar</button>
+            <button class="btn small" type="button" data-copy="${esc(c.join_code)}">${icon('copy')} Copiar</button>
             <button class="btn small" type="button" data-regen${c.archived ? ' disabled' : ''}>Cambiar código</button>
           </div>
         </header>
@@ -129,7 +130,7 @@ export async function render(el, ctx) {
       const btn = ev.currentTarget;
       try { await navigator.clipboard.writeText(c.join_code); toast(`Código ${c.join_code} copiado.`); }
       catch { toast(`El código es ${c.join_code}.`, 'ok', 6000); }
-      btn.textContent = 'Copiado ✓';
+      btn.innerHTML = `${icon('check')} Copiado`;
     });
     card.querySelector('[data-regen]').addEventListener('click', async (ev) => {
       if (!(await ask(`El código ${c.join_code} dejará de valer para nuevos alumnos. Los que ya están en la clase siguen dentro.`, { title: '¿Cambiar el código?', yes: 'Cambiar código' }))) return;

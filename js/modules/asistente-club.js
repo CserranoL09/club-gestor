@@ -4,6 +4,7 @@ import { esc, toast, busy, squareImage } from '../ui.js';
 import { sb } from '../supabase.js';
 import { refresh, ROLE_LABEL, SPECIALTIES } from '../session.js';
 import { seasonDefaults } from './club-form.js';
+import { icon } from '../lib/icons.js';
 
 const DRAFT = 'clubgestor:wizard';
 export const NEW_INVITES = 'clubgestor:newInvites';
@@ -102,7 +103,7 @@ export function render(el, { onCancel } = {}) {
           <input id="tc${i}" data-t="category" value="${esc(t.category)}" maxlength="60" placeholder="Categoría">
           <label class="sr-only" for="tm${i}">Modalidad del equipo ${i + 1}</label>
           <select id="tm${i}" data-t="modality">${Object.entries(MOD).map(([k, v]) => `<option value="${k}"${t.modality === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
-          <button type="button" class="icon-btn small" data-del-team aria-label="Quitar el equipo ${i + 1}"${st.teams.length === 1 ? ' disabled' : ''}>✕</button>
+          <button type="button" class="icon-btn small" data-del-team aria-label="Quitar el equipo ${i + 1}"${st.teams.length === 1 ? ' disabled' : ''}>${icon('close')}</button>
         </div>`).join('')}
     </div>
     <button type="button" class="btn small" data-add-team>+ Añadir equipo</button>`;
@@ -116,7 +117,7 @@ export function render(el, { onCancel } = {}) {
       <input id="se${ti}_${pi}" data-p="email" type="email" value="${esc(p.email)}" placeholder="Email (opcional)">
       <label class="sr-only" for="ss${ti}_${pi}">Especialidad (opcional)</label>
       <input id="ss${ti}_${pi}" data-p="specialty" list="wspec" value="${esc(p.specialty)}" placeholder="Especialidad (opcional)" maxlength="40">
-      <button type="button" class="icon-btn small" data-del-staff aria-label="Quitar esta persona">✕</button>
+      <button type="button" class="icon-btn small" data-del-staff aria-label="Quitar esta persona">${icon('close')}</button>
     </div>`;
   const stepStaff = () => `
     <p class="hint">Por cada persona se creará un enlace de invitación ligado a su equipo y perfil. Al terminar podrás enviarlos por WhatsApp o copiarlos. El email es opcional: si lo pones, solo esa cuenta podrá usar el enlace.</p>
@@ -135,7 +136,7 @@ export function render(el, { onCancel } = {}) {
           <input id="ce${ci}" data-cc="email" type="email" value="${esc(c.email)}" placeholder="Email (opcional)">
           <label class="sr-only" for="cs${ci}">Especialidad</label>
           <input id="cs${ci}" data-cc="specialty" list="wspec" value="${esc(c.specialty)}" placeholder="p. ej. Coordinador de fútbol base" maxlength="40">
-          <button type="button" class="icon-btn small" data-del-coord aria-label="Quitar">✕</button>
+          <button type="button" class="icon-btn small" data-del-coord aria-label="Quitar">${icon('close')}</button>
         </div>`).join('')}
       <button type="button" class="btn small" data-add-coord>+ Añadir coordinación</button>
     </fieldset>`;

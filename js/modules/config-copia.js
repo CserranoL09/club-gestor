@@ -3,6 +3,7 @@ import { esc, toast, busy, ask, errMsg } from '../ui.js';
 import { S, isAdmin, canEditTeam, refresh, reloadClubData } from '../session.js';
 import { fmt } from '../lib/dates.js';
 import { findUnusedImages, deleteImages, buildBackup, downloadJSON, readJSON, validateBackup, summary, imagePaths, restoreAsNewClub, replaceTeam, replaceSeason } from '../lib/backup.js';
+import { icon } from '../lib/icons.js';
 
 const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const mb = (n) => `${(n / 1024 / 1024).toLocaleString('es-ES', { maximumFractionDigits: 1 })} MB`;
@@ -11,20 +12,20 @@ export async function render(el) {
   const team = S.team;
   el.innerHTML = `
     <section class="card">
-      <h2>💾 Descargar copia</h2>
+      <h2>${icon('download')} Descargar copia</h2>
       <p>Un archivo JSON con <strong>${esc(S.club.name)}</strong>: temporadas, equipos, plantillas, sesiones, biblioteca de tareas, metodología, periodizaciones, macrociclos, morfociclos, partidos e instalaciones. No lleva datos de otras personas ni los comentarios.</p>
       <label class="check"><input type="checkbox" data-img> Incluir las imágenes (escudo, tareas y principios). La copia puede ocupar varios MB.</label>
-      <button class="btn primary" type="button" data-down>Descargar copia</button>
+      <button class="btn primary" type="button" data-down>${icon('download')} Descargar copia</button>
       <p class="hint" data-prog></p>
     </section>
     <section class="card">
-      <h2>♻️ Restaurar copia</h2>
+      <h2>${icon('restore')} Restaurar copia</h2>
       <p>Elige un archivo de copia de Club Gestor. Antes de cambiar nada verás lo que contiene y elegirás cómo restaurarlo.</p>
       <label class="btn">Elegir copia…<input type="file" accept=".json,application/json" data-file hidden></label>
       <div data-restore></div>
     </section>
     ${isAdmin() ? `<section class="card">
-      <h2>🧹 Imágenes sin usar</h2>
+      <h2>${icon('clean')} Imágenes sin usar</h2>
       <p>Al cambiar o quitar la imagen de una tarea, o al borrar sesiones, tareas o principios, la imagen se queda guardada por si otra copia la usa. Aquí puedes buscar las que ya no usa nada y borrarlas para no llenar el espacio gratuito (1 GB).</p>
       <button class="btn" type="button" data-scan>Buscar imágenes sin usar</button>
       <div data-scan-out></div>

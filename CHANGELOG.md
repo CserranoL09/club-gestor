@@ -1,5 +1,12 @@
 # Novedades de Club Gestor
 
+## v0.25.0 · 28/11/2026 · Iconos propios en blanco y negro (Prompt 21)
+
+- Iconos propios en blanco y negro en toda la interfaz (navegación, cabecera, títulos, botones de inicio, menú de usuario, acciones, avisos, estados vacíos y acta del partido): dibujos de línea sencillos y del mismo grosor, sin emojis ni colores.
+- Configuración → Club → «Estilo de iconos»: «Claro» (fondo blanco, dibujo negro), «Oscuro» (fondo negro, dibujo blanco) o «Automático» (según el tema), con contraste máximo en los dos temas.
+- Icono de la pestaña y de la app instalada en el móvil o el ordenador (PWA) en las dos variantes, según el estilo elegido.
+- Al imprimir o guardar en PDF los iconos salen siempre en negro sobre blanco. Los emojis que escribas en tus textos no cambian.
+
 ## v0.24.0 · 27/11/2026 · Correcciones menores de la auditoría (8–18)
 
 - Imágenes sin usar: en Configuración → Copia de seguridad, la Dirección puede buscar las imágenes que ya no usa ninguna sesión, tarea, principio ni el escudo, y borrarlas para no llenar el espacio gratuito.

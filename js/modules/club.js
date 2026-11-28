@@ -4,6 +4,7 @@ import { S, isAdmin, roleLabel, ROLE_LABEL, appBaseUrl, selectTeam } from '../se
 import { loadClubOverview, personName } from '../lib/clubdata.js';
 import { exportSheet } from '../lib/xlsx.js';
 import { NEW_INVITES } from './asistente-club.js';
+import { icon } from '../lib/icons.js';
 
 const MOD = { f11: 'F11', f7: 'F7' };
 const shortDate = (d) => new Date(d + 'T00:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -45,13 +46,13 @@ export async function render(el, ctx) {
   el.innerHTML = `
     ${fresh?.invites?.length ? `
     <section class="card success-card no-print" id="newInvites">
-      <div class="section-head"><h2>✉ Envía las invitaciones a tu cuerpo técnico</h2><button class="btn small" type="button" data-hide-invites>Hecho, ocultar</button></div>
+      <div class="section-head"><h2>${icon('mail')} Envía las invitaciones a tu cuerpo técnico</h2><button class="btn small" type="button" data-hide-invites>Hecho, ocultar</button></div>
       <p class="hint">Cada enlace es para una persona, lleva su equipo y su perfil, y caduca en 7 días. También los tienes en Configuración → Personas.</p>
       <ul class="list">${fresh.invites.map((i) => `
         <li data-token="${esc(i.token)}">
           <div><strong>${esc(i.team)}</strong> · ${esc(ROLE_LABEL[i.role])}${i.specialty ? ' · ' + esc(i.specialty) : ''}<br><small class="muted">${esc(i.email || 'Sin email: cualquiera con el enlace')}</small></div>
           <div class="actions">
-            <button class="btn small" type="button" data-copy>Copiar enlace</button>
+            <button class="btn small" type="button" data-copy>${icon('copy')} Copiar enlace</button>
             <a class="btn small" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(waText(i))}">WhatsApp</a>
           </div>
         </li>`).join('')}</ul>
@@ -65,8 +66,8 @@ export async function render(el, ctx) {
         <p class="muted">${[S.season && 'Temporada ' + S.season.name, S.club.city, 'Actualizado ' + new Date().toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })].filter(Boolean).map(esc).join(' · ')}</p>
       </div>
       <div class="hero-actions no-print">
-        <button class="btn" type="button" data-print>Imprimir / PDF</button>
-        <button class="btn" type="button" data-excel>Excel</button>
+        <button class="btn" type="button" data-print>${icon('print')} Imprimir / PDF</button>
+        <button class="btn" type="button" data-excel>${icon('sheet')} Excel</button>
         ${admin ? '<a class="btn" href="#/config?tab=temporadas">+ Nuevo equipo</a>' : ''}
         <a class="btn primary" href="#/config?tab=personas">Invitar</a>
       </div>
@@ -137,18 +138,18 @@ function teamCard(t, d, alerts) {
           <h3>${esc(t.name)}</h3>
           <p class="muted">${[t.category, MOD[t.modality]].filter(Boolean).map(esc).join(' · ')}</p>
         </div>
-        ${alerts.length ? `<span class="pill warn" title="${esc(alerts.map((a) => a.text).join(' · '))}">⚠ ${alerts.length}</span>` : '<span class="pill ok">✓</span>'}
+        ${alerts.length ? `<span class="pill warn" title="${esc(alerts.map((a) => a.text).join(' · '))}">${icon('alert')} ${alerts.length}</span>` : '<span class="pill ok">✓</span>'}
       </header>
       <p class="coach">${head.length ? `<strong>${esc(head.map(personName).join(', '))}</strong>` : '<span class="warn-text">Sin entrenador principal</span>'}
         ${rest.length ? `<br><small class="muted">${rest.map((x) => `${esc(personName(x))} (${esc(x.specialty || ROLE_LABEL[x.role])})`).join(', ')}</small>` : ''}</p>
       <dl class="metrics">
-        <div><dt>⚽ Esta semana</dt><dd data-m="week">${m.week.planned} ${m.week.planned === 1 ? 'sesión' : 'sesiones'} · ${m.week.done} ${m.week.done === 1 ? 'hecha' : 'hechas'}</dd></div>
-        <div><dt>✅ Asistencia (4 sem.)</dt><dd data-m="att">${m.attendance.pct === null ? '—' : `${m.attendance.pct}%`}${m.attendance.sessions ? ` <small class="muted">${m.attendance.sessions} ses.</small>` : ''}</dd></div>
-        <div><dt>📅 Próximo partido</dt><dd data-m="next">${m.next ? `${esc(shortDate(m.next.date))} ${vs(m.next)} ${nextCalled ? `<small class="muted">· ${nextCalled} conv.</small>` : '<small class="warn-text">· sin convocar</small>'}` : '—'}</dd></div>
-        <div><dt>🏁 Último resultado</dt><dd data-m="last">${m.last ? `<span class="res ${res.cls}">${esc(res.txt)}</span> ${vs(m.last)}` : '—'}</dd></div>
-        <div><dt>📝 Informes pendientes</dt><dd data-m="reports">${m.pendingReports.length}</dd></div>
-        <div><dt>👥 Jugadores</dt><dd data-m="players">${pl.total}${pl.injured ? ` <small class="muted">· ${pl.injured} lesionados</small>` : ''}</dd></div>
-        <div><dt>💬 Comentarios abiertos</dt><dd data-m="comments">${m.comments}</dd></div>
+        <div><dt>${icon('ball')} Esta semana</dt><dd data-m="week">${m.week.planned} ${m.week.planned === 1 ? 'sesión' : 'sesiones'} · ${m.week.done} ${m.week.done === 1 ? 'hecha' : 'hechas'}</dd></div>
+        <div><dt>${icon('ok')} Asistencia (4 sem.)</dt><dd data-m="att">${m.attendance.pct === null ? '—' : `${m.attendance.pct}%`}${m.attendance.sessions ? ` <small class="muted">${m.attendance.sessions} ses.</small>` : ''}</dd></div>
+        <div><dt>${icon('calendar')} Próximo partido</dt><dd data-m="next">${m.next ? `${esc(shortDate(m.next.date))} ${vs(m.next)} ${nextCalled ? `<small class="muted">· ${nextCalled} conv.</small>` : '<small class="warn-text">· sin convocar</small>'}` : '—'}</dd></div>
+        <div><dt>${icon('finish')} Último resultado</dt><dd data-m="last">${m.last ? `<span class="res ${res.cls}">${esc(res.txt)}</span> ${vs(m.last)}` : '—'}</dd></div>
+        <div><dt>${icon('report')} Informes pendientes</dt><dd data-m="reports">${m.pendingReports.length}</dd></div>
+        <div><dt>${icon('squad')} Jugadores</dt><dd data-m="players">${pl.total}${pl.injured ? ` <small class="muted">· ${pl.injured} lesionados</small>` : ''}</dd></div>
+        <div><dt>${icon('comments')} Comentarios abiertos</dt><dd data-m="comments">${m.comments}</dd></div>
       </dl>
       ${alerts.length ? `<ul class="card-alerts">${alerts.map((a) => `<li>${esc(a.text)}</li>`).join('')}</ul>` : ''}
       <div class="actions no-print">

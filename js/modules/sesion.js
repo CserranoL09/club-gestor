@@ -20,6 +20,7 @@ import {
   MATERIAL, OBJECTIVES, STAFF, ROLES, BLOCK_KINDS, newBlock, blockTime, totalTime, blockShort,
   attStatus, participates, dayKey, fromLibrary, toLibrary
 } from '../lib/sessions.js';
+import { icon, plate } from '../lib/icons.js';
 
 const openSecs = new Set(['datos', 'objetivos', 'tareas']);
 const AREA_TO_OBJ = { tecnico: 'tectac', tactico: 'tectac', condicional: 'condicional', psicologico: 'psicologico' };
@@ -29,7 +30,7 @@ export async function render(el, ctx) {
   const { data: s, error } = await client.from('sessions').select('*').eq('id', ctx.params.id).maybeSingle();
   if (error) throw error;
   if (!s) {
-    el.innerHTML = '<div class="card empty"><div class="big">🔍</div><h2>Sesión no encontrada</h2><p><a href="#/sesiones">Volver a las sesiones</a></p></div>';
+    el.innerHTML = '<div class="card empty"><div class="big">' + plate('notfound', { size: 'lg' }) + '</div><h2>Sesión no encontrada</h2><p><a href="#/sesiones">Volver a las sesiones</a></p></div>';
     return;
   }
   const team = S.teams.find((t) => t.id === s.team_id) || S.team;
@@ -82,7 +83,7 @@ export async function render(el, ctx) {
       <div class="dist" aria-label="Distribución de tareas">
         <div class="dist-bar">${blocks.map((b, i) => `<span class="seg-${esc(b.kind)}" style="width:${(blockTime(b) / scale) * 100}%" title="${esc(b.title || BLOCK_KINDS[b.kind])}: ${blockTime(b)} min">${blockTime(b) >= 6 ? esc(blockShort(blocks, i)) : ''}</span>`).join('')}</div>
         <p class="${planned && total > planned ? 'warn-text' : 'muted'}" data-total>
-          Tiempo de las tareas: <strong>${total} min</strong>${planned ? ` de ${planned} previstos${total > planned ? ` · ⚠ supera la duración en ${Math.round((total - planned) * 10) / 10} min` : ''}` : ''}</p>
+          Tiempo de las tareas: <strong>${total} min</strong>${planned ? ` de ${planned} previstos${total > planned ? ` · ${icon('alert')} supera la duración en ${Math.round((total - planned) * 10) / 10} min` : ''}` : ''}</p>
       </div>`;
   }
 
@@ -171,7 +172,7 @@ export async function render(el, ctx) {
           <input class="blk-title" data-k="title" value="${esc(b.title)}" maxlength="80" placeholder="Título de la tarea" aria-label="Título" ${dis(own)}>
           <span class="blk-time" data-time>${blockTime(b)} min</span>
           ${full ? `<span class="arrows"><button class="icon-btn small" type="button" data-move="-1" aria-label="Subir"${i ? '' : ' disabled'}>↑</button><button class="icon-btn small" type="button" data-move="1" aria-label="Bajar"${i < blocks.length - 1 ? '' : ' disabled'}>↓</button></span>` : ''}
-          ${own ? '<button class="icon-btn small" type="button" data-bdel aria-label="Quitar el bloque">✕</button>' : ''}
+          ${own ? '<button class="icon-btn small" type="button" data-bdel aria-label="Quitar el bloque">' + icon('close') + '</button>' : ''}
         </header>
         ${b.author_id && b.author_id !== me && nameOf(b.author_id) ? `<p class="hint">Creada por ${esc(nameOf(b.author_id))}</p>` : ''}
         <div class="blk-body">
@@ -262,13 +263,13 @@ export async function render(el, ctx) {
     el.innerHTML = `
       <div class="page-head">
         <div><p class="eyebrow">${esc(team.name)} · Sesión${s.number ? ' ' + s.number : ''}</p>
-          <h1>⚽ ${esc(fmt(s.date + 'T00:00:00'))}${s.time ? ` · ${esc(s.time.slice(0, 5))}` : ''}</h1>
+          <h1>${plate('ball', { size: 'title' })}${esc(fmt(s.date + 'T00:00:00'))}${s.time ? ` · ${esc(s.time.slice(0, 5))}` : ''}</h1>
           <p>${s.microcycle != null ? `Microciclo ${s.microcycle}` : ''}${s.period ? ` · ${esc(s.period)}` : ''}</p></div>
         <div class="actions no-print">
           ${prev ? `<a class="btn icon-btn" href="#/sesiones/${esc(prev.id)}" aria-label="Sesión anterior">‹</a>` : ''}
           <a class="btn" href="#/sesiones">Sesiones</a>
           ${next ? `<a class="btn icon-btn" href="#/sesiones/${esc(next.id)}" aria-label="Sesión siguiente">›</a>` : ''}
-          <button class="btn" type="button" data-share title="Descargar en JSON para pasarlo a otro club">Compartir</button><button class="btn" type="button" data-xlsx>Excel</button>${printButton()}
+          <button class="btn" type="button" data-share title="Descargar en JSON para pasarlo a otro club">${icon('share')} Compartir</button><button class="btn" type="button" data-xlsx>${icon('sheet')} Excel</button>${printButton()}
         </div>
       </div>
       ${note}
@@ -454,7 +455,7 @@ export async function render(el, ctx) {
       dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('[data-close]')) dlg.close(); });
     }
     dlg.innerHTML = `
-      <div class="sheet-head"><h2 id="libTitle">Biblioteca de tareas</h2><button class="icon-btn" type="button" data-close aria-label="Cerrar">✕</button></div>
+      <div class="sheet-head"><h2 id="libTitle">Biblioteca de tareas</h2><button class="icon-btn" type="button" data-close aria-label="Cerrar">${icon('close')}</button></div>
       <label class="sr-only" for="libQ">Buscar</label>
       <input id="libQ" type="search" placeholder="Buscar por título, etiqueta o descripción…" autocomplete="off">
       <ul class="lib-list" id="libList"></ul>

@@ -7,6 +7,7 @@ import { esc, toast, busy } from '../ui.js';
 import { sb } from '../supabase.js';
 import { S, refresh } from '../session.js';
 import { clubFormHTML, wireClubForm, createClubFromForm } from './club-form.js';
+import { plate } from '../lib/icons.js';
 
 function tokenFrom(text) {
   const t = String(text || '').trim();
@@ -83,12 +84,12 @@ export async function render(el, ctx) {
           <button class="btn" type="button" data-back>← Volver</button></div>
         <div class="choices two">
           <a class="choice" href="#/unirse">
-            <span class="ico" aria-hidden="true">🎒</span>
+            ${plate('student')}
             <strong>Soy alumno/a</strong>
             <span>Tu profesor te ha dado un código de 6 caracteres. Crearás tu club y quedará vinculado a su clase.</span>
           </a>
           <button class="choice" type="button" data-teacher>
-            <span class="ico" aria-hidden="true">🎓</span>
+            ${plate('teacher')}
             <strong>Soy profesor/a</strong>
             <span>Crearás clases con un código para tus alumnos y verás sus clubes sin poder cambiarlos.</span>
           </button>
@@ -105,25 +106,25 @@ export async function render(el, ctx) {
       el.innerHTML = `
         <div class="page-head">
           <div>
-            <h1>${another ? 'Crear otro club' : `Hola${name ? ', ' + esc(name) : ''} 👋`}</h1>
+            <h1>${another ? 'Crear otro club' : `Hola${name ? ', ' + esc(name) : ''}`}</h1>
             <p>¿Cómo vas a usar Club Gestor?</p>
           </div>
           ${another ? '<a class="btn" href="#/inicio">Cancelar</a>' : ''}
         </div>
         <div class="choices">
           <button class="choice featured" type="button" data-step="club">
-            <span class="ico" aria-hidden="true">🏟</span>
+            ${plate('club')}
             <strong>Dirijo o coordino un club</strong>
             <span>Das de alta el club, sus equipos y su cuerpo técnico, y supervisas el trabajo de todos los entrenadores.</span>
             <span class="choice-cta">Alta del club en 4 pasos →</span>
           </button>
           <button class="choice" type="button" data-step="invitacion">
-            <span class="ico" aria-hidden="true">✉</span>
+            ${plate('mail')}
             <strong>Mi club me ha invitado</strong>
             <span>Eres entrenador o parte del cuerpo técnico y tienes un enlace de tu club.</span>
           </button>
           <button class="choice" type="button" data-step="personal" data-old-step="crear">
-            <span class="ico" aria-hidden="true">🧢</span>
+            ${plate('self')}
             <strong>Entreno por mi cuenta</strong>
             <span>Trabajas con tu equipo sin club en la app. Podrás unirte a uno más adelante.</span>
           </button>

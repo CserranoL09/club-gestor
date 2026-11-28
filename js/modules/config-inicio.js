@@ -4,6 +4,7 @@ import { S, patchClub } from '../session.js';
 import { autosaver } from '../store.js';
 import { MODULES } from './list.js';
 import { WIDGETS, normalizeLayout } from '../lib/layout.js';
+import { plate } from '../lib/icons.js';
 
 export async function render(el, { canEdit }) {
   const club = S.club;
@@ -61,7 +62,7 @@ export async function render(el, { canEdit }) {
       return `
         <li class="sort-row${vis ? '' : ' is-hidden'}" data-key="${k}" draggable="${canEdit}">
           <span class="grip" aria-hidden="true">⋮⋮</span>
-          <span class="ico" aria-hidden="true">${esc(m.icon)}</span>
+          ${plate(m.icon, { size: 'sm' })}
           <input class="label-input" value="${esc(state.labels[k] || '')}" placeholder="${esc(m.name)}" maxlength="30" aria-label="Nombre del botón ${esc(m.name)}">
           <label class="check small-check"><input type="checkbox" data-vis${vis ? ' checked' : ''}> Visible</label>
           <span class="arrows">
@@ -80,7 +81,7 @@ export async function render(el, { canEdit }) {
       return `
         <li class="sort-row${on ? '' : ' is-hidden'}" data-key="${k}" draggable="${canEdit}">
           <span class="grip" aria-hidden="true">⋮⋮</span>
-          <span class="ico" aria-hidden="true">${esc(w.icon)}</span>
+          ${plate(w.icon, { size: 'sm' })}
           <label class="check grow-check"><input type="checkbox" data-on${on ? ' checked' : ''}> ${esc(w.name)}</label>
           <span class="arrows">
             <button class="icon-btn small" type="button" data-move="-1" aria-label="Subir ${esc(w.name)}"${i === 0 ? ' disabled' : ''}>↑</button>

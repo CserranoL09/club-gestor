@@ -4,6 +4,7 @@ import { sb } from '../supabase.js';
 import { S, patchClub, refreshCrest, clubSettings } from '../session.js';
 import { alertSettings } from '../lib/clubdata.js';
 import { autosaver } from '../store.js';
+import { icon, plate } from '../lib/icons.js';
 
 const PRESETS = [
   ['Verde', '#16a34a', '#0ea5e9'],
@@ -21,6 +22,11 @@ const FONTS = [
   ['barlow', 'Barlow', "'Barlow Condensed'"]
 ];
 const HEX = /^#[0-9a-fA-F]{6}$/;
+const ICON_STYLES = [
+  ['auto', 'Automático', 'Según el tema claro u oscuro'],
+  ['light', 'Claro', 'Fondo blanco y dibujo negro'],
+  ['dark', 'Oscuro', 'Fondo negro y dibujo blanco']
+];
 
 export async function render(el, { canEdit }) {
   const club = S.club;
@@ -76,10 +82,16 @@ export async function render(el, { canEdit }) {
 
           <span class="label">Tema por defecto del club</span>
           <div class="seg" role="radiogroup" aria-label="Tema">
-            <label><input type="radio" name="theme" value="dark"${club.theme === 'dark' ? ' checked' : ''}> 🌙 Oscuro</label>
-            <label><input type="radio" name="theme" value="light"${club.theme === 'light' ? ' checked' : ''}> ☀ Claro</label>
+            <label><input type="radio" name="theme" value="dark"${club.theme === 'dark' ? ' checked' : ''}> ${icon('moon')} Oscuro</label>
+            <label><input type="radio" name="theme" value="light"${club.theme === 'light' ? ' checked' : ''}> ${icon('sun')} Claro</label>
           </div>
-          <p class="hint">Cada persona puede cambiarlo en su dispositivo con el botón ◐ de la cabecera.</p>
+          <p class="hint">Cada persona puede cambiarlo en su dispositivo con el botón ${icon('theme')} de la cabecera.</p>
+
+          <span class="label" id="iconStyleLbl">Estilo de iconos</span>
+          <div class="seg icon-style" role="radiogroup" aria-labelledby="iconStyleLbl">
+            ${ICON_STYLES.map(([v, n, d]) => `<label title="${esc(d)}"><input type="radio" name="icon_style" value="${v}"${(clubSettings().icon_style || 'auto') === v ? ' checked' : ''}> <span class="ico-plate sm" data-sample="${v}" aria-hidden="true">${icon('ball')}</span> ${n}</label>`).join('')}
+          </div>
+          <p class="hint">Placa de los botones de inicio y de los títulos: «Claro», fondo blanco y dibujo negro; «Oscuro», fondo negro y dibujo blanco; «Automático», según el tema claro u oscuro. También cambia el icono de la pestaña y el de la app instalada. Al imprimir, siempre negro sobre blanco.</p>
 
           <span class="label">Tipografía de los títulos</span>
           <div class="font-pick" role="radiogroup" aria-label="Tipografía">
@@ -135,7 +147,7 @@ export async function render(el, { canEdit }) {
       <div class="preview">
         <div class="preview-head"><span class="crest" id="crestMini" aria-hidden="true"></span><div><strong id="pvName"></strong><small>Temporada · Equipo · Rol</small></div></div>
         <div class="preview-body">
-          <span class="module"><span class="ico" aria-hidden="true">⚽</span><span><strong>Sesiones</strong><span>Así se verán los botones</span></span></span>
+          <span class="module">${plate('ball')}<span><strong>Sesiones</strong><span>Así se verán los botones</span></span></span>
           <button class="btn primary" type="button" tabindex="-1">Botón principal</button>
           <span class="badge">Etiqueta</span>
         </div>
@@ -187,6 +199,11 @@ export async function render(el, { canEdit }) {
 
   // Tema y tipografía
   el.querySelectorAll('[name=theme]').forEach((r) => r.addEventListener('change', () => { patchClub({ theme: r.value }); saver.set({ theme: r.value }); }));
+  el.querySelectorAll('[name=icon_style]').forEach((r) => r.addEventListener('change', () => {
+    const settings = { ...clubSettings(), icon_style: r.value };
+    patchClub({ settings });
+    saver.set({ settings });
+  }));
   el.querySelectorAll('[name=font]').forEach((r) => r.addEventListener('change', () => { patchClub({ font: r.value }); saver.set({ font: r.value }); }));
 
   // Datos del club

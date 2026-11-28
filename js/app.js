@@ -7,8 +7,9 @@ import { startRouter, rerender } from './router.js';
 import { initNav, renderNav } from './nav.js';
 import {
   S, initAuth, onChange, signOut, selectClub, selectSeason, selectTeam, visibleTeams, isMyTeam,
-  roleLabel, isTeacher, takePendingInvite, homePath, isClubManager, stopViewing
+  roleLabel, isTeacher, takePendingInvite, homePath, isClubManager, stopViewing, clubSettings
 } from './session.js';
+import { icon, plateStyle } from './lib/icons.js';
 
 const $ = (id) => document.getElementById(id);
 const THEME_KEY = 'clubgestor:theme';
@@ -29,7 +30,23 @@ function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f3f5f7' : '#0f1419';
   applyAccentText();
+  applyIconStyle();
 }
+
+// Estilo de iconos del club: «Claro» (fondo blanco, dibujo negro), «Oscuro» (fondo negro, dibujo blanco) o «Automático» (según el tema).
+// También cambia el icono de la pestaña y el de la app instalada.
+export function applyIconStyle() {
+  const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  const style = plateStyle(S.club ? clubSettings().icon_style : 'auto', theme);
+  document.documentElement.dataset.icons = style;
+  const fav = document.getElementById('favicon');
+  if (fav) fav.href = `icons/favicon-${style}.svg`;
+  const touch = document.getElementById('touchIcon');
+  if (touch) touch.href = `icons/apple-touch-icon-${style}.png`;
+  const man = document.getElementById('manifest');
+  if (man) man.href = `manifest-${style}.webmanifest`;
+}
+window.addEventListener('clubgestor:icon-style', applyIconStyle);
 
 // Color del club como TEXTO: se aclara (tema oscuro) u oscurece (tema claro) hasta llegar a 4,5:1 de contraste.
 const lum = (hex) => {
@@ -68,6 +85,11 @@ $('themeBtn').addEventListener('click', () => {
 // Versión y novedades
 // ---------------------------------------------------------------------
 $('appVersion').textContent = 'v' + APP_VERSION;
+// Iconos de la cabecera (el HTML solo lleva el texto para lectores de pantalla)
+$('themeBtn').innerHTML = icon('theme');
+$('newsBtn').insertAdjacentHTML('afterbegin', icon('news'));
+$('userBtn').innerHTML = icon('menu');
+document.querySelector('#moreDlg [data-close]').innerHTML = icon('close');
 if (store(SEEN_KEY) !== APP_VERSION) $('newsDot').hidden = false;
 $('newsBtn').addEventListener('click', () => {
   $('newsBody').innerHTML = CHANGELOG.map((e) => `
@@ -137,7 +159,7 @@ function renderHeader() {
   vb.hidden = !S.viewing;
   document.body.classList.toggle('viewing', !!S.viewing);
   if (S.viewing) {
-    vb.innerHTML = `<span>👁 Estás viendo el club de <strong>${esc(S.viewing.student)}</strong> (${esc(S.club?.name || '')}) · solo lectura: puedes dejar comentarios en cada apartado.</span>
+    vb.innerHTML = `<span>${icon('eye')} Estás viendo el club de <strong>${esc(S.viewing.student)}</strong> (${esc(S.club?.name || '')}) · solo lectura: puedes dejar comentarios en cada apartado.</span>
       <button class="btn small" type="button" data-stop-view>Volver al panel del profesor</button>`;
     vb.querySelector('[data-stop-view]').addEventListener('click', async () => {
       try { await stopViewing(); location.hash = '#/profesor'; } catch (err) { toast(errMsg(err), 'err'); }
@@ -160,19 +182,19 @@ function renderMenu() {
     <p class="menu-label">Mis clubes</p>
     ${S.memberships.map((m) => `
       <button role="menuitemradio" type="button" data-club="${esc(m.club.id)}" aria-checked="${m.club.id === S.club?.id}">
-        ${m.club.id === S.club?.id ? '✓ ' : ''}${esc(m.club.name)} <small>${esc(roleLabel(m.role))}</small>
+        ${m.club.id === S.club?.id ? icon('check') + ' ' : ''}${esc(m.club.name)} <small>${esc(roleLabel(m.role))}</small>
       </button>`).join('')}
     <hr>` : '';
   menu.innerHTML = `
     <p class="menu-user"><strong>${esc(name)}</strong><br><small>${esc(S.user.email || '')}</small></p>
     ${clubs}
-    <a role="menuitem" href="#/perfil">Mi perfil</a>
-    ${S.club && !S.viewing ? '<a role="menuitem" href="#/config">Configuración del club</a>' : ''}
-    ${isTeacher() ? '<a role="menuitem" href="#/profesor">Panel del profesor</a>' : ''}
-    <a role="menuitem" href="#/unirse">Unirme a una clase</a>
-    <a role="menuitem" href="#/bienvenida?nuevo=1">Crear otro club</a>
+    <a role="menuitem" href="#/perfil">${icon('user')} Mi perfil</a>
+    ${S.club && !S.viewing ? `<a role="menuitem" href="#/config">${icon('config')} Configuración del club</a>` : ''}
+    ${isTeacher() ? `<a role="menuitem" href="#/profesor">${icon('teacher')} Panel del profesor</a>` : ''}
+    <a role="menuitem" href="#/unirse">${icon('student')} Unirme a una clase</a>
+    <a role="menuitem" href="#/bienvenida?nuevo=1">${icon('clubnew')} Crear otro club</a>
     <hr>
-    <button role="menuitem" type="button" data-action="logout">Cerrar sesión</button>`;
+    <button role="menuitem" type="button" data-action="logout">${icon('logout')} Cerrar sesión</button>`;
 }
 
 const menu = $('userMenu');

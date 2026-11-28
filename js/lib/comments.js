@@ -4,6 +4,7 @@ import { esc, toast, busy, ask } from '../ui.js';
 import { sb } from '../supabase.js';
 import { S, canSupervise, isMyTeam, isTeacher } from '../session.js';
 import { MODULES } from '../modules/list.js';
+import { icon } from './icons.js';
 
 /** Nombre y enlace de cada apartado comentable. */
 export function entityInfo(entity, entityId, section = '') {
@@ -87,7 +88,7 @@ export async function mountThread(el, { teamId, entity, entityId = null, section
     if (!el) return;                         // se ha cambiado de página mientras cargaba
     el.innerHTML = `
       <details class="card thread"${isOpen ? ' open' : ''} data-thread="${esc(entity)}">
-        <summary><span>💬 ${esc(title)}</span> <span class="count">${roots.length}</span>${openCount ? ` <span class="pill warn">${openCount} ${openCount === 1 ? 'abierto' : 'abiertos'}</span>` : ''}</summary>
+        <summary><span>${icon('comments')} ${esc(title)}</span> <span class="count">${roots.length}</span>${openCount ? ` <span class="pill warn">${openCount} ${openCount === 1 ? 'abierto' : 'abiertos'}</span>` : ''}</summary>
         ${roots.length ? `<ul class="cmt-list">${roots.map((c) => item(c)).join('')}</ul>` : '<p class="hint">Todavía no hay comentarios en este apartado.</p>'}
         ${canWrite ? `
           <form class="cmt-form" data-new>
