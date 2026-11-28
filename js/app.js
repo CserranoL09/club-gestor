@@ -90,6 +90,29 @@ $('themeBtn').innerHTML = icon('theme');
 $('newsBtn').insertAdjacentHTML('afterbegin', icon('news'));
 $('userBtn').innerHTML = icon('menu');
 document.querySelector('#moreDlg [data-close]').innerHTML = icon('close');
+
+// ---------------------------------------------------------------------
+// Asistente de ayuda: botón «?» fijo y tecla «?» (o Ctrl + /). El panel y su base se cargan al abrirlo.
+// ---------------------------------------------------------------------
+const helpBtn = document.createElement('button');
+helpBtn.id = 'helpBtn';
+helpBtn.type = 'button';
+helpBtn.className = 'help-fab no-print';
+helpBtn.setAttribute('aria-label', 'Ayuda (tecla ?)');
+helpBtn.setAttribute('aria-haspopup', 'dialog');
+helpBtn.title = 'Ayuda · tecla ?';
+helpBtn.innerHTML = icon('help');
+document.body.appendChild(helpBtn);
+const help = () => import('./lib/help.js');
+helpBtn.addEventListener('click', () => help().then((m) => m.toggleHelp()).catch((err) => toast(errMsg(err), 'err')));
+document.addEventListener('keydown', (ev) => {
+  const typing = ev.target.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
+  if ((ev.key === '?' && !typing && !ev.ctrlKey && !ev.metaKey && !ev.altKey) || ((ev.ctrlKey || ev.metaKey) && ev.key === '/')) {
+    if (document.querySelector('dialog[open]:not(#helpDlg)')) return;   // no encima de otro diálogo
+    ev.preventDefault();
+    help().then((m) => m.toggleHelp());
+  }
+});
 if (store(SEEN_KEY) !== APP_VERSION) $('newsDot').hidden = false;
 $('newsBtn').addEventListener('click', () => {
   $('newsBody').innerHTML = CHANGELOG.map((e) => `
@@ -105,10 +128,10 @@ $('newsBtn').addEventListener('click', () => {
 // ---------------------------------------------------------------------
 // Cabecera: club, temporada, equipo y menú del usuario
 // ---------------------------------------------------------------------
+// Texto sobre el color del club (botones principales): negro o blanco, el que más contraste tenga.
 function readableInk(hex) {
-  const n = parseInt((hex || '#22c55e').slice(1), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#0b1410' : '#ffffff';
+  const c = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '#22c55e';
+  return contrast(c, '#0b1410') >= contrast(c, '#ffffff') ? '#0b1410' : '#ffffff';
 }
 
 function renderHeader() {

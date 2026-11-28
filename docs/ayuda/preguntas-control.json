@@ -1,0 +1,22 @@
+[
+ {"quien": "entrenador", "pregunta": "donde apunto quien vino al entrenamiento", "ficha": "sesiones"},
+ {"quien": "entrenador", "pregunta": "como pongo el once titular", "ficha": "prepartido"},
+ {"quien": "entrenador", "pregunta": "a que hora cito a los jugadores", "ficha": "prepartido"},
+ {"quien": "entrenador", "pregunta": "como pongo en marcha el cronometro del partido", "ficha": "acta"},
+ {"quien": "entrenador", "pregunta": "sacar la roja a un jugador", "ficha": "acta"},
+ {"quien": "entrenador", "pregunta": "valorar la defensa del equipo despues del partido", "ficha": "postpartido"},
+ {"quien": "entrenador", "pregunta": "graficos de puntos y racha", "ficha": "estadisticas"},
+ {"quien": "entrenador", "pregunta": "dar de baja a un jugador que se va del club", "ficha": "plantilla"},
+ {"quien": "entrenador", "pregunta": "mesociclos y macrociclos de la temporada", "ficha": "periodizacion"},
+ {"quien": "entrenador", "pregunta": "que toca el dia antes del partido", "ficha": "morfociclo|planificacion"},
+ {"quien": "entrenador", "pregunta": "descargar la hoja de sesion en papel", "ficha": "imprimir|sesiones"},
+ {"quien": "entrenador", "pregunta": "reservar media pista para el jueves", "ficha": "calendario|instalaciones"},
+ {"quien": "alumno", "pregunta": "codigo que me dio el profesor", "ficha": "alumno"},
+ {"quien": "profesor", "pregunta": "ver los clubes de mis alumnos", "ficha": "profesor"},
+ {"quien": "direccion", "pregunta": "enviar enlace de invitacion por whatsapp", "ficha": "personas"},
+ {"quien": "direccion", "pregunta": "cambiar la letra de los titulos", "ficha": "configuracion"},
+ {"quien": "entrenador", "pregunta": "se me ha quedado la pantalla en blanco", "ficha": "problemas"},
+ {"quien": "entrenador", "pregunta": "tengo que darle a guardar", "ficha": "sin-conexion"},
+ {"quien": "entrenador", "pregunta": "restaurar una copia antigua", "ficha": "copia"},
+ {"quien": "entrenador", "pregunta": "como funciona hazlo conmigo", "ficha": "asistente"}
+]

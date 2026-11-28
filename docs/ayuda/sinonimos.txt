@@ -1,0 +1,33 @@
+# palabra principal: sinónimos y formas habituales (sin importar tildes ni mayúsculas)
+sesion: entreno, entrenamiento, entrenos, entrenamientos, practica, tarea, tareas, ejercicio, ejercicios
+plantilla: jugadores, jugador, chavales, ninos, futbolistas, equipo, dorsal, dorsales, ficha
+convocatoria: convocar, convocados, citacion, citar, lista
+prepartido: alineacion, once, titulares, sistema, formacion, dibujo, planteamiento, pizarra
+acta: gol, goles, tarjeta, amarilla, roja, cambio, cambios, sustitucion, marcador, cronometro, banquillo, en directo
+postpartido: informe, valoracion, evaluacion, nota, notas, analisis
+estadisticas: datos, numeros, goleadores, goleador, minutos, cifras, rendimiento, graficos
+periodizacion: temporada, planificacion, mesociclo, macrociclos, ciclos, pretemporada, vacaciones, navidad
+microciclo: semana, semanal
+morfociclo: semana tipo, dia de partido, md
+macrociclo: porteros, condicional, contenidos por semanas
+calendario: agenda, horario, horarios, reserva, reservas, campo, cuando
+instalaciones: campo, campos, vestuario, vestuarios, sala, mitad, cuartos
+excel: hoja, hojas, xlsx, csv, plantilla excel, exportar, importar
+copia: backup, respaldo, restaurar, seguridad, json, compartir
+imprimir: pdf, papel, impresora, imprimible, descargar pdf
+contrasena: clave, password, contraseña, olvidado, olvide
+correo: email, mail, emails, confirmacion, verificacion, enlace
+profesor: profe, docente, tutor, corregir, correccion, clase, curso
+alumno: estudiante, alumnos, estudiantes, alumna
+clase: codigo, grupo
+personas: invitar, invitacion, invitaciones, staff, cuerpo tecnico, entrenadores, roles, rol
+permisos: permiso, editar, no puedo, bloqueado, candado, solo ver
+conexion: offline, internet, wifi, datos moviles, sin red, cobertura
+safari: iphone, ipad, ios, apple, pantalla en blanco, navegador antiguo
+abp: balon parado, corner, corners, saque de esquina, falta directa, estrategia
+lesionado: lesion, lesionados, baja, bajas, enfermo, ausente
+asistencia: faltas, falta de asistencia, presentes, ausencias, lista de asistencia
+escudo: logo, colores, imagen del club, identidad, tema, oscuro, claro, iconos
+comentarios: comentario, comentar, correcciones, observaciones, feedback, mensajes
+metodologia: modelo de juego, principios, subprincipios, objetivos, biblioteca
+club: direccion, director, coordinacion, coordinador, panel

@@ -1,5 +1,14 @@
 # Novedades de Club Gestor
 
+## v0.26.0 · 28/11/2026 · Asistente de ayuda (Prompt 22, sin IA)
+
+- Asistente de ayuda: botón «?» fijo en todas las páginas (también la tecla «?» o Ctrl + /). En el móvil se abre a pantalla completa.
+- Sabe en qué página estás y tu rol, y te propone 3–4 preguntas de esa página. Cada respuesta explica la función con pasos, un ejemplo práctico de fútbol, lo que puede hacer tu rol y un enlace «Abrir …».
+- «Hazlo conmigo»: resalta paso a paso los botones de la pantalla (o abre la página y empieza el recorrido).
+- Funciona sin IA y gratis: entiende sinónimos, palabras sin tilde y faltas de ortografía («periodisacion», «entreno»); si no encuentra nada, lo dice y sugiere temas. La conversación solo se guarda en tu navegador, con «Borrar conversación».
+- Guía completa en docs/ayuda: una ficha por módulo con ejemplos y preguntas frecuentes (correo que no llega, sin conexión, permisos, iPhone antiguo…).
+- Accesibilidad: los botones principales con el color del club eligen texto negro o blanco según cuál se lea mejor.
+
 ## v0.25.0 · 28/11/2026 · Iconos propios en blanco y negro (Prompt 21)
 
 - Iconos propios en blanco y negro en toda la interfaz (navegación, cabecera, títulos, botones de inicio, menú de usuario, acciones, avisos, estados vacíos y acta del partido): dibujos de línea sencillos y del mismo grosor, sin emojis ni colores.
