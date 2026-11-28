@@ -211,8 +211,9 @@ export async function render(el, ctx) {
       box.className = 'card club-objectives no-print';
       box.innerHTML = `<details><summary><strong>${icon('target')} Objetivos del club para ${esc(o.category)}</strong></summary>
         <div class="obj-grid read mt">${AREAS.map((a) => `<div><h3>${a.name}</h3>${(o.objectives?.[a.key] || []).length ? `<ul>${o.objectives[a.key].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted">—</p>'}</div>`).join('')}</div></details>`;
-      el.querySelector('#thread').before(box);
+      el.querySelector('#thread')?.before(box);   // si ya se cambió de página, no hay dónde ponerlo
     }
   }
+  if (!el.querySelector('#thread')) return;
   await mountThread(el.querySelector('#thread'), { teamId: team.id, entity: 'sesiones', title: 'Comentarios sobre las sesiones' });
 }
