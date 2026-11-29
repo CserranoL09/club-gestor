@@ -1,4 +1,5 @@
 // Mi perfil: nombre, profesor, contraseña y clubes a los que pertenezco.
+import { icon } from '../lib/icons.js';
 import { esc, toast, busy, ask, formValues } from '../ui.js';
 import { sb } from '../supabase.js';
 import { S, refresh, roleLabel, selectClub, homePath } from '../session.js';
@@ -37,6 +38,7 @@ export async function render(el) {
           </ul>` : '<p class="hint">Todavía no perteneces a ningún club.</p>'}
         <a class="btn" href="#/bienvenida?nuevo=1">Crear otro club</a>
         <a class="btn" href="#/unirse">Unirme a una clase</a>
+        <a class="btn" href="#/instalar">${icon('install')} Instalar la app</a>
       </section>
     </div>`;
 

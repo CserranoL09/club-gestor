@@ -1705,3 +1705,28 @@ dialog.help-panel[open] { display: flex; }
 .help-chips .chip { background: var(--surface); font-family: inherit; cursor: pointer; }
 .help-chips .chip:hover { border-color: var(--accent); }
 .help-more .linklike { min-height: 32px; padding: 0 2px; }
+
+/* v0.27 · App instalable */
+.install-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.install-row > div { flex: 1 1 220px; min-width: 0; }
+.install-for { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.install-for select { width: auto; min-width: 0; flex: 1 1 140px; max-width: 240px; }
+.install-guide h2 { display: flex; align-items: center; gap: 8px; }
+.install-steps { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; counter-reset: paso; }
+.install-steps li { display: flex; align-items: center; gap: 12px; counter-increment: paso; }
+.install-steps li > .step-text { flex: 1; min-width: 0; }
+.install-steps li > .step-text::before { content: counter(paso) ". "; font-weight: 700; }
+.install-hint { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.install-hint > .ico-svg { width: 22px; height: 22px; }
+.install-hint p { margin: 0; flex: 1 1 200px; min-width: 0; }
+/* App de escritorio con «window controls overlay»: la cabecera ocupa la barra de título sin tapar los botones de la ventana */
+@media (display-mode: window-controls-overlay) {
+  .topbar {
+    padding-left: max(16px, env(titlebar-area-x, 0px));
+    padding-right: max(16px, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)));
+    min-height: env(titlebar-area-height, auto);
+    app-region: drag; -webkit-app-region: drag;
+  }
+  .topbar a, .topbar button, .topbar select, .topbar input, .topbar [role="menu"] { app-region: no-drag; -webkit-app-region: no-drag; }
+}

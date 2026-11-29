@@ -1,5 +1,15 @@
 # Novedades de Club Gestor
 
+## v0.27.0 · 29/11/2026 · App instalable en ordenador y móvil (Prompt 23)
+
+- Club Gestor se instala como una app en Android, iPhone/iPad, Windows, Mac, Linux y Chromebook: con su icono, en su propia ventana y abriendo sin conexión. Gratis y sin tiendas.
+- Nueva página «Instalar la app» (menú de usuario y Mi perfil): botón «Instalar» cuando el navegador lo permite y los pasos exactos para tu móvil u ordenador y tu navegador; también puedes ver los de otro dispositivo.
+- Aviso discreto en Mi equipo para instalarla, que sale una sola vez por dispositivo.
+- Iconos para cada sistema (Android con forma adaptable y tema de color, iPhone, Windows, Mac y favicon de respaldo) en las variantes clara y oscura, accesos directos a Mi equipo, Sesiones, Partidos y Calendario y capturas para la ventana de instalación.
+- Sin conexión, la app abre desde el dispositivo y lo explica («Sin conexión…») en vez del aviso de Supabase. Los datos nunca se guardan en el dispositivo fuera de la cola de cambios pendientes.
+- Al publicar una versión nueva, «Actualizar» activa también la versión nueva de la app instalada.
+- Guía para publicar en Microsoft Store, Google Play y App Store (opcional) en docs/tiendas.
+
 ## v0.26.0 · 28/11/2026 · Asistente de ayuda (Prompt 22, sin IA)
 
 - Asistente de ayuda: botón «?» fijo en todas las páginas (también la tecla «?» o Ctrl + /). En el móvil se abre a pantalla completa.

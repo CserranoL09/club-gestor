@@ -256,6 +256,9 @@ export async function refresh(clubId, teamId = null) {
 export async function signOut() {
   clearQueue();            // lo pendiente de esta cuenta no se envía con la siguiente
   setQueueOwner(null);
+  // Lo que dependa de esta persona en este navegador (la conversación de la ayuda). Los archivos de la app guardados
+  // por el service worker no son de nadie y se quedan para abrir rápido.
+  try { if (S.user) localStorage.removeItem(`clubgestor:help:${S.user.id}`); } catch { /* sin almacenamiento */ }
   try { await sb?.auth.signOut(); } catch { /* sin conexión: se cierra igualmente en este navegador */ }
   S.user = null;
   resetData();

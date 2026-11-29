@@ -26,7 +26,9 @@ const MAP = {
   'trans-def': 'arrow-down-left', target: 'target', task: 'puzzle', space: 'ruler', trophy: 'trophy', pin: 'map-pin',
   mail: 'mail', expired: 'hourglass', soon: 'construction', download: 'hard-drive-download', restore: 'archive-restore',
   clean: 'eraser', finish: 'flag-triangle-right', guide: 'compass', library: 'library', moon: 'moon', sun: 'sun',
-  star: 'star', help: 'circle-help', facility: 'land-plot', clubnew: 'shield', logout: 'log-out', join: 'graduation-cap'
+  star: 'star', help: 'circle-help', facility: 'land-plot', clubnew: 'shield', logout: 'log-out', join: 'graduation-cap',
+  'ios-share': 'share', 'add-home': 'square-plus', kebab: 'ellipsis-vertical', install: 'monitor-down', phone: 'smartphone',
+  laptop: 'laptop', window: 'app-window', pinned: 'pin'
 };
 
 const svgEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

@@ -16,6 +16,7 @@ notebook-pen bandage rectangle-vertical arrow-left-right pencil swords flag arro
 arrow-down-left target puzzle ruler trophy map-pin mail hourglass construction hard-drive-download
 archive-restore eraser flag-triangle-right compass backpack library moon sun star circle-help
 contact land-plot file-down file-up user-round info circle-alert log-out
+share square-plus ellipsis-vertical monitor-down smartphone laptop app-window pin
 '''.split()))
 
 src = pathlib.Path(sys.argv[1])

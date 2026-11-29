@@ -1,13 +1,31 @@
 {
+  "id": "./",
   "name": "Club Gestor",
   "short_name": "Club Gestor",
-  "description": "Gestión de la temporada de un equipo de fútbol.",
+  "description": "Planifica la temporada de tu equipo de fútbol: sesiones, periodización, partidos, actas y estadísticas.",
   "lang": "es",
+  "dir": "ltr",
   "start_url": "./#/inicio",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "orientation": "any",
   "background_color": "#0f1419",
   "theme_color": "#0f1419",
+  "categories": [
+    "sports",
+    "productivity",
+    "education"
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
   "icons": [
     {
       "src": "icons/icon-192-dark.png",
@@ -28,10 +46,100 @@
       "purpose": "maskable"
     },
     {
-      "src": "icons/favicon-dark.svg",
+      "src": "icons/icon-monochrome-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
+    },
+    {
+      "src": "icons/app-dark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mi equipo",
+      "short_name": "Mi equipo",
+      "description": "Página de inicio del equipo",
+      "url": "./#/inicio",
+      "icons": [
+        {
+          "src": "icons/sc-inicio-dark.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Sesiones",
+      "short_name": "Sesiones",
+      "description": "Sesiones de entrenamiento",
+      "url": "./#/sesiones",
+      "icons": [
+        {
+          "src": "icons/sc-sesiones-dark.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Partidos",
+      "short_name": "Partidos",
+      "description": "Partidos, convocatorias y actas",
+      "url": "./#/partidos",
+      "icons": [
+        {
+          "src": "icons/sc-partidos-dark.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Calendario",
+      "short_name": "Calendario",
+      "description": "Calendario y horarios",
+      "url": "./#/calendario",
+      "icons": [
+        {
+          "src": "icons/sc-calendario-dark.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icons/screens/inicio-wide.webp",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Mi equipo: próximo partido, sesiones, lesionados y asistencia"
+    },
+    {
+      "src": "icons/screens/acta-wide.webp",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Acta del partido en directo con marcador y cronómetro"
+    },
+    {
+      "src": "icons/screens/inicio-narrow.webp",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Mi equipo en el móvil"
+    },
+    {
+      "src": "icons/screens/acta-narrow.webp",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Acta del partido desde el banquillo"
     }
   ]
 }

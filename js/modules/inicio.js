@@ -8,6 +8,7 @@ import { microcycleAt } from '../lib/periodization.js';
 import { fmt, mondayOf, addDays } from '../lib/dates.js';
 import { mountThread, entityInfo, sectionLabel } from '../lib/comments.js';
 import { icon, plate } from '../lib/icons.js';
+import { installHint, wireInstallHint } from './instalar.js';
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const dayDiff = (dateStr) => Math.round((new Date(dateStr + 'T00:00:00') - new Date(iso(new Date()) + 'T00:00:00')) / 86400000);
@@ -36,12 +37,14 @@ export async function render(el) {
         <p>Hola${first ? ', ' + esc(first) : ''}. Tu perfil: <strong>${esc(roleLabel())}</strong>${S.team?.category ? ` · ${esc(S.team.category)}` : ''}.</p>
       </div>
     </div>
+    ${installHint({ viewing: !!S.viewing })}
     ${!S.team ? `<p class="note">Este club aún no tiene equipos en esta temporada. ${permission('admin').ok ? '<a href="#/config?tab=temporadas">Crea uno en Configuración</a>.' : 'La Dirección del club puede crearlos en Configuración.'}</p>` : ''}
     ${layout.widgets.length && S.team ? `<section class="widgets grid" aria-label="Resumen" id="widgets">${layout.widgets.map((k) => skeleton(k)).join('')}</section>` : ''}
     <nav class="modules" aria-label="Módulos" id="modules">${modules.map((m) => moduleTile(m, m.route)).join('')}</nav>
     <div id="teamThread" class="mt"></div>
     ${!modules.length ? '<p class="hint">La Dirección del club ha ocultado todos los botones. Puedes volver a mostrarlos en Configuración → Página inicial.</p>' : ''}`;
 
+  wireInstallHint(el);
   if (!S.team) return;
   const data = await loadData(layout);
 

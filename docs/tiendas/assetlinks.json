@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "RELLENAR: el nombre del paquete que elijas en PWABuilder, p. ej. io.github.cserranol09.clubgestor",
+      "sha256_cert_fingerprints": ["RELLENAR: la huella SHA-256 de la clave de firma (Play Console → Integridad de la app → Firma de apps)"]
+    }
+  }
+]

@@ -12,6 +12,7 @@ const ROUTES = [
   { path: '/perfil', load: () => import('./modules/perfil.js'), noClub: true, area: 'account' },
   { path: '/invitacion/:token', load: () => import('./modules/invitacion.js'), public: true, noClub: true, area: 'account' },
   { path: '/unirse', load: () => import('./modules/unirse.js'), noClub: true, area: 'account' },
+  { path: '/instalar', load: () => import('./modules/instalar.js'), public: true, noClub: true, area: 'account' },
   { path: '/profesor', load: () => import('./modules/profesor.js'), noClub: true, area: 'account' },
 
   { path: '/club', load: () => import('./modules/club.js'), area: 'club', managers: true },

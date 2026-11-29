@@ -45,6 +45,8 @@ export function applyIconStyle() {
   if (touch) touch.href = `icons/apple-touch-icon-${style}.png`;
   const man = document.getElementById('manifest');
   if (man) man.href = `manifest-${style}.webmanifest`;
+  const bar = document.getElementById('iosBar');   // barra de estado del iPhone con la app instalada
+  if (bar) bar.content = theme === 'light' ? 'default' : 'black';
 }
 window.addEventListener('clubgestor:icon-style', applyIconStyle);
 
@@ -215,6 +217,7 @@ function renderMenu() {
     ${S.club && !S.viewing ? `<a role="menuitem" href="#/config">${icon('config')} Configuración del club</a>` : ''}
     ${isTeacher() ? `<a role="menuitem" href="#/profesor">${icon('teacher')} Panel del profesor</a>` : ''}
     <a role="menuitem" href="#/unirse">${icon('student')} Unirme a una clase</a>
+    <a role="menuitem" href="#/instalar">${icon('install')} Instalar la app</a>
     <a role="menuitem" href="#/bienvenida?nuevo=1">${icon('clubnew')} Crear otro club</a>
     <hr>
     <button role="menuitem" type="button" data-action="logout">${icon('logout')} Cerrar sesión</button>`;
@@ -260,16 +263,19 @@ $('teamSel').addEventListener('change', (ev) => selectTeam(ev.target.value));
 const BANNERS = {
   'sin-configurar': '<strong>Falta configurar Supabase.</strong> La app funciona en modo de prueba: rellena <code>js/config.js</code> con la Project URL y la clave anon de tu proyecto.',
   'falta-sql': '<strong>Falta instalar la base de datos.</strong> Pega <code>supabase/instalar.sql</code> en el SQL Editor de Supabase y pulsa Run.',
-  error: '<strong>No se puede conectar con Supabase.</strong> Revisa tu conexión a internet. Si el proyecto lleva días sin usarse, reactívalo desde el panel de Supabase (Restore project).'
+  error: '<strong>No se puede conectar con Supabase.</strong> Revisa tu conexión a internet. Si el proyecto lleva días sin usarse, reactívalo desde el panel de Supabase (Restore project).',
+  offline: '<strong>Sin conexión.</strong> Club Gestor se ha abierto desde este dispositivo. Lo que hagas se guarda aquí y se envía solo al volver la conexión; lo que no hayas abierto antes se cargará entonces.'
 };
 const STATUS = {
   ok: ['on', 'Conectado a Supabase'],
   'falta-sql': ['off', 'Supabase responde, pero falta instalar la base de datos'],
   error: ['off', 'Sin conexión con Supabase'],
+  offline: ['off', 'Sin conexión a internet'],
   'sin-configurar': ['', 'Supabase sin configurar']
 };
 async function showConnection() {
-  const state = await checkConnection();
+  let state = await checkConnection();
+  if (state === 'error' && navigator.onLine === false) state = 'offline';   // sin internet: no es un problema de Supabase
   const conn = $('connStatus');
   conn.className = 'conn ' + STATUS[state][0];
   conn.title = STATUS[state][1];
@@ -278,6 +284,8 @@ async function showConnection() {
   banner.hidden = !BANNERS[state];
   if (BANNERS[state]) banner.innerHTML = BANNERS[state];
 }
+addEventListener('online', showConnection);
+addEventListener('offline', showConnection);
 
 // ---------------------------------------------------------------------
 // Protección de rutas
@@ -300,27 +308,71 @@ showConnection();
 // ---------------------------------------------------------------------
 // Versión nueva publicada: se avisa y se recarga con los archivos nuevos
 // ---------------------------------------------------------------------
+let swReg = null;
 async function checkUpdate() {
+  swReg?.update().catch(() => {});   // el service worker también mira si hay versión nueva
   try {
     const r = await fetch(`js/version.js?t=${Date.now()}`, { cache: 'no-store' });
     const v = (await r.text()).match(/APP_VERSION = '([^']+)'/)?.[1];
-    if (!v || v === APP_VERSION || document.getElementById('updateBar')) return;
-    const bar = document.createElement('div');
-    bar.id = 'updateBar';
-    bar.className = 'update-bar';
-    bar.setAttribute('role', 'status');
-    bar.innerHTML = `<span>Hay una versión nueva de Club Gestor (v${esc(v)}).</span><button class="btn small primary" type="button">Actualizar</button>`;
-    bar.querySelector('button').addEventListener('click', async (ev) => {
-      ev.currentTarget.disabled = true;
-      await flushPending();
-      // Pide de nuevo la página para que el navegador no use la guardada.
-      try { await fetch('./', { cache: 'reload' }); await fetch('./index.html', { cache: 'reload' }); } catch { /* sin conexión: se recarga igual */ }
-      location.reload();
-    });
-    document.body.appendChild(bar);
+    if (!v || v === APP_VERSION) return;
+    showUpdateBar(v);
   } catch { /* sin conexión */ }
 }
+function showUpdateBar(v = '') {
+  if (document.getElementById('updateBar')) return;
+  const bar = document.createElement('div');
+  bar.id = 'updateBar';
+  bar.className = 'update-bar';
+  bar.setAttribute('role', 'status');
+  bar.innerHTML = `<span>Hay una versión nueva de Club Gestor${v ? ` (v${esc(v)})` : ''}.</span><button class="btn small primary" type="button">Actualizar</button>`;
+  bar.querySelector('button').addEventListener('click', async (ev) => {
+    ev.currentTarget.disabled = true;
+    await flushPending();
+    await activateNewWorker();
+    // Pide de nuevo la página para que el navegador no use la guardada.
+    try { await fetch('./', { cache: 'reload' }); await fetch('./index.html', { cache: 'reload' }); } catch { /* sin conexión: se recarga igual */ }
+    location.reload();
+  });
+  document.body.appendChild(bar);
+}
+/** Si hay un service worker nuevo esperando (o instalándose), lo activa antes de recargar. Nunca sin que la persona pulse «Actualizar». */
+async function activateNewWorker() {
+  if (!swReg) return;
+  try {
+    await swReg.update();
+    const t0 = Date.now();
+    while (swReg.installing && !swReg.waiting && Date.now() - t0 < 10000) await new Promise((r) => setTimeout(r, 200));
+    const w = swReg.waiting;
+    if (!w) return;
+    const changed = new Promise((r) => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 4000); });
+    w.postMessage('SKIP_WAITING');
+    await changed;
+  } catch { /* sin conexión o sin service worker: se recarga igual */ }
+}
 async function flushPending() { try { (await import('./store.js')).flushAll(); } catch { /* nada pendiente */ } }
+// Service worker: app instalable y que abre sin conexión (solo archivos de la app; los datos siguen yendo a Supabase).
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+    swReg = reg;
+    if (reg.waiting && navigator.serviceWorker.controller) showUpdateBar();
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdateBar(); });
+    });
+  }).catch((err) => console.warn('Service worker no registrado:', err));
+}
+// Aviso de instalación del navegador (Chrome, Edge, Android): se guarda para el botón «Instalar» de la página «Instalar la app».
+window.addEventListener('beforeinstallprompt', (ev) => {
+  ev.preventDefault();
+  window.__installPrompt = ev;
+  window.dispatchEvent(new Event('clubgestor:installable'));
+});
+window.addEventListener('appinstalled', () => {
+  window.__installPrompt = null;
+  try { localStorage.setItem('clubgestor:installed', '1'); } catch { /* sin almacenamiento */ }
+  window.dispatchEvent(new Event('clubgestor:installable'));
+});
+
 checkUpdate();
 setInterval(checkUpdate, 5 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });

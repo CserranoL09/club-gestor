@@ -37,9 +37,19 @@ csp = '; '.join([
     f"img-src 'self' data: blob: {supa}",
     f"connect-src 'self' {supa} {supa.replace('https://', 'wss://')}",
     "worker-src 'self' blob:",
+    "manifest-src 'self'",
     "object-src 'none'", "base-uri 'self'", "form-action 'self'"
 ])
 html = re.sub(r'<!-- csp:inicio -->.*?<!-- csp:fin -->',
               lambda _: f'<!-- csp:inicio -->\n  <meta http-equiv="Content-Security-Policy" content="{csp}">\n  <!-- csp:fin -->', html, flags=re.S)
 (root / 'index.html').write_text(html)
-print(f'index.html marcado con la versión {version} ({len(mods)} módulos, {len(inline)} scripts en línea con hash en la CSP)')
+
+# Service worker: su versión (al cambiar, el navegador instala el nuevo) y los archivos que guarda para abrir sin conexión.
+statics = ['./', 'index.html', f'css/app.css?v={version}'] + [f'{m}?v={version}' for m in mods if not m.endswith('config.example.js')]
+statics += sorted(p.relative_to(root).as_posix() for p in (root / 'icons').glob('*') if p.is_file())
+statics += ['favicon.ico', 'manifest-light.webmanifest', 'manifest-dark.webmanifest']
+sw = (root / 'sw.js').read_text()
+sw = re.sub(r'// versión:inicio.*?// versión:fin', lambda _: '// versión:inicio\n' + f"const VERSION = '{version}';\n" +
+            'const PRECACHE = ' + json.dumps(statics, indent=2) + ';\n// versión:fin', sw, flags=re.S)
+(root / 'sw.js').write_text(sw)
+print(f'index.html marcado con la versión {version} ({len(mods)} módulos, {len(inline)} scripts en línea con hash en la CSP; sw.js con {len(statics)} archivos)')
